@@ -135,15 +135,9 @@ Hooks.on("createActor", async (actor, options, userId) => {
 });
 
 /* ========================================================================== */
-/*  HOOK: BOTÕES NOS CONTROLES DE CENA E DIRETÓRIO DE CARTAS                  */
+/*  HOOK: BOTÕES NOS CONTROLES DE CENA (v13 & v14) E DIRETÓRIO DE CARTAS      */
 /* ========================================================================== */
 Hooks.on("getSceneControlButtons", (controls) => {
-  const tokenControls = Array.isArray(controls)
-    ? controls.find((c) => c.name === "token" || c.name === "tokens")
-    : controls.tokens ?? controls.token;
-
-  if (!tokenControls) return;
-
   const bancaTool = {
     name: "fatumBancaTable",
     title: "FATUM.BancaApp.Title",
@@ -151,15 +145,49 @@ Hooks.on("getSceneControlButtons", (controls) => {
     order: 98,
     button: true,
     visible: true,
-    onChange: () => openBancaTable(),
-    onClick: () => openBancaTable()
+    onChange: () => {
+      openBancaTable();
+    },
+    onClick: () => {
+      openBancaTable();
+    }
   };
 
-  if (Array.isArray(tokenControls.tools)) {
-    tokenControls.tools.push(bancaTool);
-  } else if (tokenControls.tools && typeof tokenControls.tools === "object") {
-    tokenControls.tools.fatumBancaTable = bancaTool;
+  if (Array.isArray(controls)) {
+    for (const group of controls) {
+      if (Array.isArray(group.tools)) {
+        if (!group.tools.some((t) => t.name === "fatumBancaTable")) {
+          group.tools.push({ ...bancaTool });
+        }
+      } else if (group.tools && typeof group.tools === "object") {
+        group.tools.fatumBancaTable = { ...bancaTool };
+      }
+    }
+  } else if (controls && typeof controls === "object") {
+    for (const group of Object.values(controls)) {
+      if (!group) continue;
+      if (Array.isArray(group.tools)) {
+        if (!group.tools.some((t) => t.name === "fatumBancaTable")) {
+          group.tools.push({ ...bancaTool });
+        }
+      } else if (group.tools && typeof group.tools === "object") {
+        group.tools.fatumBancaTable = { ...bancaTool };
+      }
+    }
   }
+});
+
+Hooks.on("renderSceneControls", (app, html) => {
+  const root = html instanceof HTMLElement ? html : html?.[0];
+  if (!root) return;
+  root.querySelectorAll("[data-tool='fatumBancaTable']").forEach((btn) => {
+    if (btn.dataset.fatumBound === "true") return;
+    btn.dataset.fatumBound = "true";
+    btn.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      openBancaTable();
+    });
+  });
 });
 
 Hooks.on("renderCardsDirectory", (app, html) => {

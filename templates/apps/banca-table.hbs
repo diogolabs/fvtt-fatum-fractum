@@ -8,8 +8,8 @@
         <div class="pill-details">
           <span class="pill-title">Saco do Livre-Arbítrio</span>
           <span class="pill-value">
-            <strong>{{economy.bagTotal}}</strong> ficha(s)
-            <small>(Meta Inicial: {{economy.maxFreeWill}})</small>
+            <strong>{{economy.bagTotal}}</strong> no Saco
+            <small>(Máx. Grupo: <strong>{{economy.maxFreeWill}}</strong> | Bônus: +{{economy.baseBonus}})</small>
           </span>
           {{#if isGM}}
             <span class="pill-gm-peek" title="Visão exclusiva do Arauto (GM)">
@@ -19,8 +19,12 @@
         </div>
         {{#if isGM}}
           <div class="pill-gm-controls">
-            <button type="button" class="fvtt-ct-btn mini" data-action="adjustBagChip" data-color="black" data-op="add" title="Adicionar 1 Ficha Preta ao Saco">+⚫</button>
-            <button type="button" class="fvtt-ct-btn mini" data-action="adjustBagChip" data-color="red" data-op="add" title="Adicionar 1 Ficha Vermelha ao Saco">+🔴</button>
+            <button type="button" class="fvtt-ct-btn mini" data-action="adjustBagChip" data-color="black" data-op="add" title="Adicionar +1 Ficha Preta ao Saco">+⚫</button>
+            <button type="button" class="fvtt-ct-btn mini" data-action="adjustBagChip" data-color="black" data-op="remove" title="Remover 1 Ficha Preta do Saco">-⚫</button>
+            <button type="button" class="fvtt-ct-btn mini" data-action="adjustBagChip" data-color="red" data-op="add" title="Adicionar +1 Ficha Vermelha ao Saco">+🔴</button>
+            <button type="button" class="fvtt-ct-btn mini" data-action="adjustBagChip" data-color="red" data-op="remove" title="Remover 1 Ficha Vermelha do Saco">-🔴</button>
+            <button type="button" class="fvtt-ct-btn primary mini" data-action="adjustBaseFreeWill" data-delta="1" title="Aumentar o Livre-Arbítrio Permanente do Grupo em +1 (+1 Ficha às cegas)">+1 Máx</button>
+            <button type="button" class="fvtt-ct-btn mini" data-action="adjustBaseFreeWill" data-delta="-1" title="Reduzir o Livre-Arbítrio Permanente do Grupo em -1">-1 Máx</button>
           </div>
         {{/if}}
       </div>
@@ -143,7 +147,7 @@
 
       <!-- STATUS DOS ARCANOS NA MESA -->
       <div class="fvtt-ct-zone-box fvtt-ct-players-bank">
-        <h4><i class="fa-solid fa-users"></i> Arcanos na Mesa</h4>
+        <h4><i class="fa-solid fa-users"></i> Arcanos & Estigmas</h4>
         <div class="fvtt-ct-player-list">
           {{#each arcanos as |arc|}}
             <div class="fvtt-ct-player-row">
@@ -153,9 +157,15 @@
                 <span class="fatum-stigma-inline">
                   Estigmas: ⚫ {{arc.stigmasBlack}} | 🔴 {{arc.stigmasRed}} ({{arc.stigmasTotal}}/10)
                 </span>
+                <div class="fvtt-ct-zone-buttons" style="margin-top:3px;">
+                  <button type="button" class="fvtt-ct-btn mini" data-action="adjustActorStigma" data-actor-id="{{arc.id}}" data-color="black" data-delta="1" title="Marcar +1 Estigma Preto">+⚫</button>
+                  <button type="button" class="fvtt-ct-btn mini" data-action="adjustActorStigma" data-actor-id="{{arc.id}}" data-color="black" data-delta="-1" title="Remover 1 Estigma Preto">-⚫</button>
+                  <button type="button" class="fvtt-ct-btn mini" data-action="adjustActorStigma" data-actor-id="{{arc.id}}" data-color="red" data-delta="1" title="Marcar +1 Estigma Vermelho">+🔴</button>
+                  <button type="button" class="fvtt-ct-btn mini" data-action="adjustActorStigma" data-actor-id="{{arc.id}}" data-color="red" data-delta="-1" title="Remover 1 Estigma Vermelho">-🔴</button>
+                </div>
               </div>
               <span class="fatum-showdown-tag {{#if arc.showdownUsed}}used{{else}}ready{{/if}}">
-                {{#if arc.showdownUsed}}Showdown Usado{{else}}Showdown Pronto{{/if}}
+                {{#if arc.showdownUsed}}Usado{{else}}Pronto{{/if}}
               </span>
             </div>
           {{else}}

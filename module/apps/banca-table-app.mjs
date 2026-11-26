@@ -40,6 +40,8 @@ export class BancaTableApp extends HandlebarsApplicationMixin(ApplicationV2) {
       bancaCobrancaToBag: BancaTableApp.#onBancaCobrancaToBag,
       adjustBagChip: BancaTableApp.#onAdjustBagChip,
       adjustBancaChip: BancaTableApp.#onAdjustBancaChip,
+      adjustBaseFreeWill: BancaTableApp.#onAdjustBaseFreeWill,
+      adjustActorStigma: BancaTableApp.#onAdjustActorStigma,
       triggerApocalypse: BancaTableApp.#onTriggerApocalypse,
       openQuickTest: BancaTableApp.#onOpenQuickTest,
       startShowdown: BancaTableApp.#onStartShowdown,
@@ -277,6 +279,36 @@ export class BancaTableApp extends HandlebarsApplicationMixin(ApplicationV2) {
         [color]: nextVal
       }
     });
+    await this.render();
+  }
+
+  static async #onAdjustBaseFreeWill(event, target) {
+    if (!game.user.isGM) return;
+    const delta = Number(target.dataset.delta ?? 1);
+    const econ = FatumEngine.getEconomy();
+    const nextBonus = Math.max(0, (econ.baseBonus || 0) + delta);
+    const bag = [...econ.freeWillBag];
+    if (delta > 0) {
+      bag.push(Math.random() < 0.5 ? "black" : "red");
+    } else if (delta < 0 && bag.length > 0) {
+      bag.pop();
+    }
+    await FatumEngine.updateEconomy({
+      baseBonus: nextBonus,
+      freeWillBag: bag
+    });
+    await this.render();
+  }
+
+  static async #onAdjustActorStigma(event, target) {
+    const actorId = target.dataset.actorId;
+    const color = target.dataset.color || "black";
+    const delta = Number(target.dataset.delta ?? 1);
+    const actor = game.actors.get(actorId);
+    if (!actor || (!game.user.isGM && !actor.isOwner)) return;
+    const current = Number(actor.system?.stigmas?.[color]) || 0;
+    const nextVal = Math.min(10, Math.max(0, current + delta));
+    await actor.update({ [`system.stigmas.${color}`]: nextVal });
     await this.render();
   }
 

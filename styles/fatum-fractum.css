@@ -779,8 +779,16 @@
 
 .fatum-stigma-slots {
   display: flex;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 4px;
   margin-top: 2px;
+}
+
+.fatum-stigma-quick-btns {
+  display: inline-flex;
+  gap: 3px;
+  margin-left: 6px;
 }
 
 .fatum-stigma-pip {

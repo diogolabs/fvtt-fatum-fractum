@@ -58,6 +58,12 @@
                 {{#if (eq slot.slotType "black")}}⚫{{else if (eq slot.slotType "red")}}🔴{{else}}○{{/if}}
               </span>
             {{/each}}
+            <div class="fatum-stigma-quick-btns">
+              <button type="button" class="fvtt-ct-btn mini" data-action="adjustStigma" data-color="black" data-delta="1" title="Marcar +1 Estigma Preto (Ordem)">+⚫</button>
+              <button type="button" class="fvtt-ct-btn mini" data-action="adjustStigma" data-color="black" data-delta="-1" title="Remover 1 Estigma Preto">-⚫</button>
+              <button type="button" class="fvtt-ct-btn mini" data-action="adjustStigma" data-color="red" data-delta="1" title="Marcar +1 Estigma Vermelho (Entropia)">+🔴</button>
+              <button type="button" class="fvtt-ct-btn mini" data-action="adjustStigma" data-color="red" data-delta="-1" title="Remover 1 Estigma Vermelho">-🔴</button>
+            </div>
           </div>
         </div>
 
@@ -354,9 +360,11 @@
           <div class="fatum-stigma-counter-card black">
             <h4>⚫ Estigmas Pretos (Ordem)</h4>
             <div class="fatum-inline-controls">
+              <button type="button" class="fvtt-ct-btn mini" data-action="adjustStigma" data-color="black" data-delta="-1">-1</button>
               <input type="number" name="system.stigmas.black" value="{{system.stigmas.black}}" min="0" max="10" class="fatum-attr-score-input" />
+              <button type="button" class="fvtt-ct-btn mini" data-action="adjustStigma" data-color="black" data-delta="1">+1</button>
               <button type="button" class="fvtt-ct-btn mini" data-action="expurgateStigma" data-color="black">
-                🕊️ Expurgar (-1 ⚫)
+                🕊️ Expurgar
               </button>
             </div>
           </div>
@@ -364,9 +372,11 @@
           <div class="fatum-stigma-counter-card red">
             <h4>🔴 Estigmas Vermelhos (Entropia)</h4>
             <div class="fatum-inline-controls">
+              <button type="button" class="fvtt-ct-btn mini" data-action="adjustStigma" data-color="red" data-delta="-1">-1</button>
               <input type="number" name="system.stigmas.red" value="{{system.stigmas.red}}" min="0" max="10" class="fatum-attr-score-input" />
+              <button type="button" class="fvtt-ct-btn mini" data-action="adjustStigma" data-color="red" data-delta="1">+1</button>
               <button type="button" class="fvtt-ct-btn mini" data-action="expurgateStigma" data-color="red">
-                🕊️ Expurgar (-1 🔴)
+                🕊️ Expurgar
               </button>
             </div>
           </div>

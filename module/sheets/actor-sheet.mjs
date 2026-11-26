@@ -44,6 +44,7 @@ export class FatumActorSheet extends api.HandlebarsApplicationMixin(sheets.Actor
       triggerCobranca: FatumActorSheet.#onTriggerCobranca,
       resistViceVirtue: FatumActorSheet.#onResistViceVirtue,
       sufferViceVirtue: FatumActorSheet.#onSufferViceVirtue,
+      adjustStigma: FatumActorSheet.#onAdjustStigma,
       expurgateStigma: FatumActorSheet.#onExpurgateStigma,
       openShowdownFromSheet: FatumActorSheet.#onOpenShowdownFromSheet
     }
@@ -435,6 +436,14 @@ export class FatumActorSheet extends api.HandlebarsApplicationMixin(sheets.Actor
       actor: this.actor,
       personalMatch: true
     });
+  }
+
+  static async #onAdjustStigma(event, target) {
+    const color = target.dataset.color || "black";
+    const delta = Number(target.dataset.delta ?? 1);
+    const current = Number(this.actor.system?.stigmas?.[color]) || 0;
+    const nextVal = Math.min(10, Math.max(0, current + delta));
+    await this.actor.update({ [`system.stigmas.${color}`]: nextVal });
   }
 
   static async #onExpurgateStigma(event, target) {
