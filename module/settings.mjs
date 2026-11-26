@@ -76,7 +76,7 @@ export function registerSystemSettings(onUpdateCallback = null) {
     scope: "world",
     config: true,
     type: Number,
-    default: 20,
+    default: 50,
     onChange: triggerRefresh
   });
 

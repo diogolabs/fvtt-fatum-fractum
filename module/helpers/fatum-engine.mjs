@@ -106,32 +106,39 @@ export class FatumEngine {
 
   /**
    * Preparação da Sessão às Cegas (Seção 3 do SRD):
-   * - Saco começa com metade Pretas (Ordem) e metade Vermelhas (Entropia).
-   * - O Arauto retira fichas às cegas até sobrar exatamente `1 + nº de jogadores + bônus da Estrela`.
-   * - A Banca começa a sessão zerada.
+   * - O Saco começa contendo todas as fichas disponíveis (padrão 50: 25 Pretas da Ordem + 25 Vermelhas da Entropia).
+   * - O Arauto retira fichas do saco às cegas até que sobrem dentro dele exatamente a quantidade correspondente ao Livre-Arbítrio atual do grupo (1 + nº de jogadores + bônus da Estrela).
+   * - As cores dentro do Saco permanecem 100% ocultas para todos (só são descobertas quando sacadas e quando voltam).
    */
   static async prepareSessionBlindBag({ playerCount = null, resetBanca = true } = {}) {
     const econ = this.getEconomy();
     const numPlayers = playerCount !== null ? Number(playerCount) : econ.activePlayersCount;
     const targetFreeWill = 1 + numPlayers + econ.baseBonus;
-    const totalPool = Math.max(targetFreeWill * 2, Number(game.settings.get(SYSTEM_ID, "totalBagPoolSize")) || 20);
+    const totalPool = Math.max(targetFreeWill * 2, Number(game.settings.get(SYSTEM_ID, "totalBagPoolSize")) || 50);
     const half = Math.ceil(totalPool / 2);
 
-    const fullPool = [];
-    for (let i = 0; i < half; i++) fullPool.push("black");
-    for (let i = 0; i < half; i++) fullPool.push("red");
+    const fullBag = [];
+    for (let i = 0; i < half; i++) fullBag.push("black");
+    for (let i = 0; i < half; i++) fullBag.push("red");
 
-    // Embaralhamento Fisher-Yates às cegas
-    for (let i = fullPool.length - 1; i > 0; i--) {
+    // Embaralhamento Fisher-Yates
+    for (let i = fullBag.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
-      [fullPool[i], fullPool[j]] = [fullPool[j], fullPool[i]];
+      [fullBag[i], fullBag[j]] = [fullBag[j], fullBag[i]];
     }
 
-    const blindBag = fullPool.slice(0, targetFreeWill);
+    // O Arauto retira fichas do saco às cegas até sobrar apenas targetFreeWill
+    const initialTotal = fullBag.length;
+    const removedCount = Math.max(0, initialTotal - targetFreeWill);
+    while (fullBag.length > targetFreeWill) {
+      const randIdx = Math.floor(Math.random() * fullBag.length);
+      fullBag.splice(randIdx, 1);
+    }
+
     const patch = {
       initialized: true,
       playerCountOverride: numPlayers,
-      freeWillBag: blindBag
+      freeWillBag: fullBag
     };
     if (resetBanca) {
       patch.bancaReserve = { black: 0, red: 0 };
@@ -143,15 +150,11 @@ export class FatumEngine {
       content: `
         <div class="fatum-chat-card fatum-chat-economy">
           <div class="fatum-chat-header">
-            <span class="fatum-suit-badge">⚖️</span>
-            <strong>PREPARAÇÃO DA SESSÃO ÀS CEGAS</strong>
+            <span class="fatum-suit-badge">🎒</span>
+            <strong>PREPARAÇÃO DO SACO ÀS CEGAS</strong>
           </div>
           <div class="fatum-chat-body">
-            <p>O Arauto preparou o <strong>Saco do Livre-Arbítrio</strong> às cegas para <strong>${numPlayers} Arcanos</strong> (Base: 1 + ${numPlayers}${econ.baseBonus > 0 ? ` + ${econ.baseBonus} Estrela` : ""}).</p>
-            <div class="fatum-chip-summary">
-              <span>🎒 <strong>No Saco:</strong> ${blindBag.length} Fichas Ocultas</span>
-              ${resetBanca ? `<span>🏦 <strong>Reserva da Banca:</strong> Zerada (0)</span>` : ""}
-            </div>
+            <p>O Saco iniciou com <strong>${initialTotal} fichas</strong> (${half} Pretas e ${half} Vermelhas). O Arauto retirou <strong>${removedCount} fichas às cegas</strong> até restarem exatamente <strong>${fullBag.length} fichas ocultas</strong> (1 + ${numPlayers} jogadores${econ.baseBonus > 0 ? ` + ${econ.baseBonus} Estrela` : ""}).</p>
           </div>
         </div>`
     });

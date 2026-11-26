@@ -2,29 +2,20 @@
   <!-- BARRA DE TOPO: ECONOMIA DO LIVRE-ARBÍTRIO, RESERVA DA BANCA E RELÓGIO DO APOCALIPSE -->
   <header class="fvtt-ct-toolbar fatum-banca-header">
     <div class="fatum-economy-pills">
-      <!-- SACO DO LIVRE-ARBÍTRIO (COLETIVO) -->
-      <div class="fatum-econ-pill bag-pill" title="Reserva coletiva de Fichas Pretas (Ordem) e Vermelhas (Entropia) sorteadas às cegas">
+      <!-- SACO DO LIVRE-ARBÍTRIO (COLETIVO — CORES SEMPRE OCULTAS) -->
+      <div class="fatum-econ-pill bag-pill" title="As fichas dentro do Saco são sempre ocultas (sorteadas de um saco inicial de 50 fichas esvaziado até 1 + Nº de jogadores). Só se descobre a cor ao sacar.">
         <span class="pill-icon">🎒</span>
         <div class="pill-details">
           <span class="pill-title">Saco do Livre-Arbítrio</span>
           <span class="pill-value">
-            <strong>{{economy.bagTotal}}</strong> no Saco
-            <small>(Máx. Grupo: <strong>{{economy.maxFreeWill}}</strong> | Bônus: +{{economy.baseBonus}})</small>
+            <strong>{{economy.bagTotal}}</strong> ficha(s) oculta(s)
+            <small>(Meta: <strong>{{economy.maxFreeWill}}</strong>)</small>
           </span>
-          {{#if isGM}}
-            <span class="pill-gm-peek" title="Visão exclusiva do Arauto (GM)">
-              [⚫ {{economy.blackInBag}} | 🔴 {{economy.redInBag}}]
-            </span>
-          {{/if}}
         </div>
         {{#if isGM}}
           <div class="pill-gm-controls">
-            <button type="button" class="fvtt-ct-btn mini" data-action="adjustBagChip" data-color="black" data-op="add" title="Adicionar +1 Ficha Preta ao Saco">+⚫</button>
-            <button type="button" class="fvtt-ct-btn mini" data-action="adjustBagChip" data-color="black" data-op="remove" title="Remover 1 Ficha Preta do Saco">-⚫</button>
-            <button type="button" class="fvtt-ct-btn mini" data-action="adjustBagChip" data-color="red" data-op="add" title="Adicionar +1 Ficha Vermelha ao Saco">+🔴</button>
-            <button type="button" class="fvtt-ct-btn mini" data-action="adjustBagChip" data-color="red" data-op="remove" title="Remover 1 Ficha Vermelha do Saco">-🔴</button>
-            <button type="button" class="fvtt-ct-btn primary mini" data-action="adjustBaseFreeWill" data-delta="1" title="Aumentar o Livre-Arbítrio Permanente do Grupo em +1 (+1 Ficha às cegas)">+1 Máx</button>
-            <button type="button" class="fvtt-ct-btn mini" data-action="adjustBaseFreeWill" data-delta="-1" title="Reduzir o Livre-Arbítrio Permanente do Grupo em -1">-1 Máx</button>
+            <button type="button" class="fvtt-ct-btn primary mini" data-action="adjustBaseFreeWill" data-delta="1" title="Aumentar Livre-Arbítrio do Grupo em +1 (+1 Ficha às cegas)">+1</button>
+            <button type="button" class="fvtt-ct-btn mini" data-action="adjustBaseFreeWill" data-delta="-1" title="Reduzir Livre-Arbítrio do Grupo em -1 (-1 Ficha às cegas)">-1</button>
           </div>
         {{/if}}
       </div>
