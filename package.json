@@ -1,0 +1,9 @@
+{
+  "name": "fatum-fractum",
+  "version": "1.0.0",
+  "description": "Fatum Fractum (SRD) Game System for Foundry VTT v13 & v14",
+  "type": "module",
+  "main": "module/fatum-fractum.mjs",
+  "author": "DiogoLabs",
+  "license": "MIT"
+}

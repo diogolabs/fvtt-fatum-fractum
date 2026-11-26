@@ -1,0 +1,45 @@
+{
+  "TYPES": {
+    "Actor": {
+      "arcano": "Arcano (Player Character)",
+      "npc": "NPC / House Entity"
+    },
+    "Item": {
+      "specialization": "Specialization (The Funnel)",
+      "epiphany": "Epiphany (Major Arcana)",
+      "equipment": "Equipment / Relic",
+      "stigma": "Stigma"
+    }
+  },
+  "FATUM": {
+    "Sheet": {
+      "Actor": "Fatum Fractum Actor Sheet",
+      "Item": "Fatum Fractum Item Sheet"
+    },
+    "BancaApp": {
+      "Title": "The House Table — Cosmic Showdown, Free Will Bag & Destiny Deck"
+    },
+    "TestDialog": {
+      "Title": "Destiny Draw — Skill Resolution"
+    },
+    "Keybindings": {
+      "OpenBancaTable": "Open The House Table (Cosmic Showdown & Free Will)"
+    },
+    "Attributes": {
+      "Physical": "Physical",
+      "Social": "Social",
+      "Mental": "Mental",
+      "Spiritual": "Spiritual"
+    },
+    "Settings": {
+      "TotalBagPoolSize": {
+        "Name": "Total Chip Pool Size (Order + Entropy)",
+        "Hint": "Total number of Black and Red chips shuffled before the Herald blindly draws the Free Will Bag."
+      },
+      "AutoBootstrapDeck": {
+        "Name": "Automatically Create Destiny Deck (52 Cards)",
+        "Hint": "Automatically initializes the 52-card Deck, House Table and Discard pile on world startup."
+      }
+    }
+  }
+}

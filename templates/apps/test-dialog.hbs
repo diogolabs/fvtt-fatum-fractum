@@ -1,0 +1,64 @@
+<div class="fatum-test-dialog-content">
+  <div class="fatum-dialog-header">
+    <strong>{{#if actor}}{{actor.name}}{{else}}Teste do Destino{{/if}}</strong>
+    <span class="fatum-deck-pill">🃏 {{deckRemaining}} cartas no Baralho</span>
+  </div>
+
+  <div class="fatum-form-group">
+    <label>Descrição da Ação (Opcional):</label>
+    <input type="text" name="actionLabel" class="fatum-input" placeholder="Ex.: Desarmar capanga, Hackear terminal..." />
+  </div>
+
+  <div class="fatum-form-group">
+    <label>1. Atributo e Naipe Exigido (Saque = Nível do Atributo):</label>
+    <select name="attributeKey" class="fatum-input">
+      {{#each attributesList as |attr|}}
+        <option value="{{attr.key}}" {{#if attr.selected}}selected{{/if}}>
+          {{attr.emoji}} {{localize attr.label}} ({{attr.suitLabel}} {{attr.symbol}} | Oposto: {{attr.oppositeSymbol}}) — Nível {{attr.score}} ({{attr.scaleLabel}})
+        </option>
+      {{/each}}
+    </select>
+  </div>
+
+  <div class="fatum-form-group">
+    <label>2. Especialização Aplicável (Sucessos Automáticos):</label>
+    <select name="specializationId" class="fatum-input">
+      <option value="">0 - Ignorante (+0 Sucessos Automáticos)</option>
+      {{#each specializations as |sp|}}
+        <option value="{{sp.id}}" {{#if sp.selected}}selected{{/if}}>
+          {{sp.name}} — {{sp.rankLabel}} (+{{sp.bonus}} Sucesso{{#if (gt sp.bonus 1)}}s{{/if}}){{#if sp.focus}} [{{sp.focus}}]{{/if}}
+        </option>
+      {{/each}}
+    </select>
+  </div>
+
+  <div class="fatum-form-row-2">
+    <div class="fatum-form-group">
+      <label>3. Dificuldade da Ação:</label>
+      <select name="difficulty" class="fatum-input">
+        {{#each difficultiesList as |d|}}
+          <option value="{{d.value}}" {{#if d.selected}}selected{{/if}}>{{d.label}}</option>
+        {{/each}}
+      </select>
+    </div>
+
+    <div class="fatum-form-group">
+      <label>Vantagem Tática (+Sucessos):</label>
+      <input type="number" name="tacticalAdvantage" class="fatum-input" value="{{tacticalAdvantage}}" min="0" max="5" />
+    </div>
+  </div>
+
+  <div class="fatum-dialog-rules-hint">
+    <small>
+      • Cada carta do <strong>Naipe Exato</strong> = +1 Sucesso (vai para o Descarte).<br/>
+      • Demais cartas sacadas retornam para o <strong>Fundo do Baralho</strong>.<br/>
+      • <strong>Olho da Banca (Falha Crítica):</strong> 0 cartas do Naipe Exato + Maior carta da mão no <strong>Naipe Oposto</strong>.
+    </small>
+  </div>
+
+  <div class="fatum-dialog-footer">
+    <button type="button" class="fvtt-ct-btn allin-btn" style="width:100%; padding:8px;" data-action="executeTest">
+      🃏 Sacar Cartas do Destino
+    </button>
+  </div>
+</div>

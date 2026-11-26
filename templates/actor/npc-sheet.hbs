@@ -1,0 +1,56 @@
+<div class="fatum-sheet-container fatum-npc-sheet">
+  <header class="fatum-sheet-header">
+    <div class="fatum-portrait-wrap">
+      <img class="fatum-portrait" src="{{actor.img}}" alt="{{actor.name}}" data-action="editImage" data-edit="img" />
+    </div>
+    <div class="fatum-header-main">
+      <div class="fatum-title-row">
+        <input class="fatum-actor-name" type="text" name="name" value="{{actor.name}}" placeholder="Nome do NPC / Entidade" />
+      </div>
+      <div class="fatum-form-row-2">
+        <div>
+          <label>Facção / Natureza:</label>
+          <select name="system.faction" class="fatum-input">
+            <option value="mundano" {{#if (eq system.faction "mundano")}}selected{{/if}}>Mundano (Sem Epifania)</option>
+            <option value="banca" {{#if (eq system.faction "banca")}}selected{{/if}}>A Banca (Consórcio Rebelde)</option>
+            <option value="curia" {{#if (eq system.faction "curia")}}selected{{/if}}>Cúria Celeste — Ordem (Fichas Pretas)</option>
+            <option value="circulos" {{#if (eq system.faction "circulos")}}selected{{/if}}>Círculos do Inferno — Entropia (Fichas Vermelhas)</option>
+            <option value="arcano_rival" {{#if (eq system.faction "arcano_rival")}}selected{{/if}}>Arcano Rival / Peão</option>
+          </select>
+        </div>
+        <div>
+          <label>Dificuldade Padrão Imposta aos Arcanos (0 a 4):</label>
+          <input type="number" name="system.threatDifficulty" value="{{system.threatDifficulty}}" min="0" max="4" class="fatum-input" />
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="fatum-sheet-body">
+    <div class="fatum-section-block">
+      <h3>Atributos & Saque de Cartas</h3>
+      <div class="fatum-attributes-grid">
+        {{#each attributesList as |attr|}}
+          <div class="fatum-attr-card {{#if attr.isRed}}is-red-suit{{/if}}">
+            <div class="fatum-attr-top">
+              <button type="button" class="fatum-attr-roll-btn" data-action="testAttribute" data-attribute="{{attr.key}}">
+                <span class="attr-suit-symbol">{{attr.symbol}}</span>
+                <strong>{{localize attr.label}} ({{attr.suitLabel}})</strong>
+              </button>
+              <input type="number" class="fatum-attr-score-input" name="system.attributes.{{attr.key}}.value" value="{{attr.value}}" min="1" max="5" />
+            </div>
+          </div>
+        {{/each}}
+      </div>
+    </div>
+
+    <div class="fatum-section-block">
+      <h3>Isca da Tentação / Contrato da Banca & Notas</h3>
+      <div class="fatum-form-group">
+        <label>Proposta de Tentação (Vício / Virtude):</label>
+        <input type="text" name="system.temptationOffer" value="{{system.temptationOffer}}" class="fatum-input" placeholder="O que esta entidade oferece para seduzir o Livre-Arbítrio dos jogadores?" />
+      </div>
+      <textarea name="system.notes" rows="6" class="fatum-textarea" placeholder="Táticas, poderes sobrenaturais e segredos...">{{system.notes}}</textarea>
+    </div>
+  </section>
+</div>

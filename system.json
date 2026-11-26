@@ -1,0 +1,79 @@
+{
+  "id": "fatum-fractum",
+  "title": "Fatum Fractum — O Destino Partido (SRD)",
+  "description": "Game System oficial de Fatum Fractum (Noir Oculto / Anjos vs. Demônios Rebeldes) para Foundry VTT v13 e v14. Inclui resolução sem dados com Baralho de 52 Cartas integrado, Saco do Livre-Arbítrio (Fichas Pretas da Ordem e Vermelhas da Entropia), Estrela de Sete Pontas de São Tomás de Aquino, As 22 Epifanias do Tarô, Estigmas, Relógio do Apocalipse e A Mesa da Banca (Showdown Cósmico Texas Hold'em com Flerte, Fold e Call baseada em fvtt-card-table).",
+  "version": "1.0.0",
+  "compatibility": {
+    "minimum": "13",
+    "verified": "14",
+    "maximum": "14"
+  },
+  "authors": [
+    {
+      "name": "DiogoLabs",
+      "url": "https://github.com/diogolabs"
+    }
+  ],
+  "documentTypes": {
+    "Actor": {
+      "arcano": {
+        "htmlFields": ["biography", "notes"]
+      },
+      "npc": {
+        "htmlFields": ["notes"]
+      }
+    },
+    "Item": {
+      "specialization": {
+        "htmlFields": ["description"]
+      },
+      "epiphany": {
+        "htmlFields": ["description"]
+      },
+      "equipment": {
+        "htmlFields": ["description"]
+      },
+      "stigma": {
+        "htmlFields": ["description"]
+      }
+    }
+  },
+  "flags": {
+    "hotReload": {
+      "extensions": ["css", "html", "hbs", "json"],
+      "paths": ["styles", "lang", "templates"]
+    }
+  },
+  "esmodules": [
+    "module/fatum-fractum.mjs"
+  ],
+  "styles": [
+    "styles/fatum-fractum.css"
+  ],
+  "languages": [
+    {
+      "lang": "pt-BR",
+      "name": "Português (Brasil)",
+      "path": "lang/pt-BR.json"
+    },
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "packs": [],
+  "socket": true,
+  "url": "https://github.com/diogolabs/fvtt-fatum-fractum",
+  "manifest": "https://github.com/diogolabs/fvtt-fatum-fractum/releases/latest/download/system.json",
+  "download": "https://github.com/diogolabs/fvtt-fatum-fractum/releases/latest/download/system.zip",
+  "readme": "https://github.com/diogolabs/fvtt-fatum-fractum/blob/main/README.md",
+  "grid": {
+    "type": 1,
+    "distance": 1.5,
+    "units": "m",
+    "diagonals": 0
+  },
+  "primaryTokenAttribute": "stigmas.total",
+  "secondaryTokenAttribute": "attributes.physical.value"
+}

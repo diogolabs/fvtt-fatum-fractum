@@ -1,0 +1,452 @@
+<div class="fatum-sheet-container fatum-arcano-sheet">
+  <!-- CABEÇALHO DO ARCANO -->
+  <header class="fatum-sheet-header">
+    <div class="fatum-portrait-wrap">
+      <img class="fatum-portrait" src="{{actor.img}}" alt="{{actor.name}}" data-action="editImage" data-edit="img" />
+      <button type="button" class="fvtt-ct-btn allin-btn mini" data-action="openBancaTable" title="Abrir A Mesa da Banca (Ctrl+B)">
+        🎩 Mesa da Banca
+      </button>
+    </div>
+
+    <div class="fatum-header-main">
+      <div class="fatum-title-row">
+        <input class="fatum-actor-name" type="text" name="name" value="{{actor.name}}" placeholder="Nome do Arcano" />
+        <span class="fatum-epiphany-badge">🔮 {{system.epiphany.arcanaName}}</span>
+      </div>
+
+      <!-- PASSO 3: O CONCEITO (A ÂNCORA E O SUBORNO) -->
+      <div class="fatum-concept-box">
+        <div class="fatum-concept-grid">
+          <div>
+            <label>O que você é (Identidade):</label>
+            <input type="text" name="system.concept.identity" value="{{system.concept.identity}}" placeholder="Ex.: Ex-detetive da Narcóticos" />
+          </div>
+          <div>
+            <label>O que sabe / acessa (Talento/Rede):</label>
+            <input type="text" name="system.concept.access" value="{{system.concept.access}}" placeholder="Ex.: Informantes no submundo e arquivos frios" />
+          </div>
+          <div>
+            <label>O Problemão amarrado nisso:</label>
+            <input type="text" name="system.concept.trouble" value="{{system.concept.trouble}}" placeholder="Ex.: Jurado de morte pelo Sindicato e pela Cúria" />
+          </div>
+        </div>
+        <div class="fatum-concept-actions">
+          <button type="button" class="fvtt-ct-btn mini primary" data-action="triggerCarteirada" title="A Carteirada (Jogador -> Banca): Gasta 1 Ficha para a Banca para descartar 1 carta e sacar 1 nova quando a ação tem tudo a ver com seu Conceito">
+            🪪 A Carteirada (1 Ficha 🎒➡️🏦)
+          </button>
+          {{#if isGM}}
+            <button type="button" class="fvtt-ct-btn mini danger" data-action="triggerCobranca" title="A Cobrança (Arauto -> Saco): Gasta 1 Ficha da Banca para o Saco do Livre-Arbítrio para forçar o Problemão na cena">
+              🏦➡️🎒 A Cobrança (Forçar Problemão)
+            </button>
+          {{/if}}
+          <span class="fatum-bag-inline-indicator">
+            🎒 Saco do Livre-Arbítrio: <strong>{{economy.bagTotal}}</strong> | 🏦 Banca: ⚫ {{economy.bancaReserve.black}} 🔴 {{economy.bancaReserve.red}}
+          </span>
+        </div>
+      </div>
+
+      <!-- BARRA RÁPIDA DE ESTIGMAS (LIMITE DE 10 MARCAS) & SHOWDOWN -->
+      <div class="fatum-header-status-bar">
+        <div class="fatum-stigma-bar-wrap">
+          <div class="fatum-stigma-label-row">
+            <strong>Estigmas ({{system.stigmas.total}}/10):</strong>
+            <span class="fatum-dominance-tag {{system.stigmas.dominance}}">{{system.stigmas.dominanceLabel}}</span>
+          </div>
+          <div class="fatum-stigma-slots">
+            {{#each stigmaSlots as |slot|}}
+              <span class="fatum-stigma-pip {{slot.slotType}} {{#if slot.isApocalypseSlot}}apocalypse-pip{{/if}}" title="Estigma #{{slot.index}}">
+                {{#if (eq slot.slotType "black")}}⚫{{else if (eq slot.slotType "red")}}🔴{{else}}○{{/if}}
+              </span>
+            {{/each}}
+          </div>
+        </div>
+
+        <div class="fatum-showdown-quick-box">
+          <label class="fatum-checkbox-label">
+            <input type="checkbox" name="system.showdown.usedThisSession" {{checked system.showdown.usedThisSession}} />
+            Showdown Usado (1x/Sessão)
+          </label>
+          <button type="button" class="fvtt-ct-btn allin-btn mini" data-action="openShowdownFromSheet">
+            🃏 Convocar Showdown
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- NAVEGAÇÃO POR ABAS DA FICHA -->
+  <nav class="fatum-sheet-tabs">
+    <button type="button" class="fatum-tab-btn {{#if (eq activeTab 'main')}}active{{/if}}" data-action="switchTab" data-tab="main">
+      ♣️ Atributos & Especializações (O Funil)
+    </button>
+    <button type="button" class="fatum-tab-btn {{#if (eq activeTab 'epiphany')}}active{{/if}}" data-action="switchTab" data-tab="epiphany">
+      🔮 Epifania (Tarô) & Estrela de 7 Pontas
+    </button>
+    <button type="button" class="fatum-tab-btn {{#if (eq activeTab 'stigmas')}}active{{/if}}" data-action="switchTab" data-tab="stigmas">
+      💀 Estigmas ({{system.stigmas.total}}/10) & Metamorfose
+    </button>
+    <button type="button" class="fatum-tab-btn {{#if (eq activeTab 'gear')}}active{{/if}}" data-action="switchTab" data-tab="gear">
+      🧥 Equipamento & Biografia Noir
+    </button>
+  </nav>
+
+  <!-- CORPO DA FICHA -->
+  <section class="fatum-sheet-body">
+    {{#if (eq activeTab "main")}}
+      <!-- ================================================================= -->
+      <!-- ABA 1: PASSO 1 (ATRIBUTOS) E PASSO 2 (ESPECIALIZAÇÕES - O FUNIL)  -->
+      <!-- ================================================================= -->
+      <div class="fatum-section-block">
+        <div class="fatum-section-header">
+          <h3>Passo 1: Atributos — A Mão Inicial (Saque de Cartas)</h3>
+          <span class="fatum-creation-counter">
+            Pontos Gastos além da base 1: <strong>{{system.attributePointsSpent}} / 6</strong>
+            <small>(Regra de Ouro: Máx. 4 na criação)</small>
+          </span>
+        </div>
+
+        <div class="fatum-attributes-grid">
+          {{#each attributesList as |attr|}}
+            <div class="fatum-attr-card {{#if attr.isRed}}is-red-suit{{/if}}">
+              <div class="fatum-attr-top">
+                <button type="button" class="fatum-attr-roll-btn" data-action="testAttribute" data-attribute="{{attr.key}}" title="Sacar {{attr.value}} carta(s) do Baralho do Destino procurando {{attr.suitLabel}} ({{attr.symbol}})">
+                  <span class="attr-suit-symbol">{{attr.symbol}}</span>
+                  <div class="attr-titles">
+                    <strong>{{localize attr.label}} ({{attr.suitLabel}})</strong>
+                    <small>Naipe Oposto (Falha Crítica): {{attr.oppositeLabel}} {{attr.oppositeSymbol}}</small>
+                  </div>
+                </button>
+                <input type="number" class="fatum-attr-score-input" name="system.attributes.{{attr.key}}.value" value="{{attr.value}}" min="1" max="5" />
+              </div>
+              <div class="fatum-attr-scale-bar">
+                <span class="scale-badge">{{attr.value}} — {{attr.scaleLabel}}</span>
+                <small>{{attr.scaleDescription}}</small>
+              </div>
+            </div>
+          {{/each}}
+        </div>
+      </div>
+
+      <!-- PASSO 2: ESPECIALIZAÇÕES (O FUNIL: 0 A +3 SUCESSOS AUTOMÁTICOS) -->
+      <div class="fatum-section-block">
+        <div class="fatum-section-header">
+          <h3>Passo 2: Especializações — O Funil (+Sucessos Automáticos)</h3>
+          <div class="fatum-section-actions">
+            <span class="fatum-creation-counter">Pontos Gastos: <strong>{{system.specializationPointsSpent}} / 4 iniciais</strong></span>
+            <button type="button" class="fvtt-ct-btn mini" data-action="seedSpecializations" title="Popula as 12 Especializações da tabela oficial do SRD">
+              📋 Carregar 12 do SRD
+            </button>
+            <button type="button" class="fvtt-ct-btn primary mini" data-action="createItem" data-type="specialization">
+              + Nova Especialização
+            </button>
+          </div>
+        </div>
+
+        <table class="fatum-spec-table">
+          <thead>
+            <tr>
+              <th>Área Base (Treinado +1)</th>
+              <th>Atributo Padrão</th>
+              <th>Grau (Sucessos Auto)</th>
+              <th>Foco Especialista (+2)</th>
+              <th>Foco Mestre (+3)</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{#each specializations as |sp|}}
+              <tr data-item-id="{{sp.id}}" class="{{#if (gt sp.system.rank 0)}}is-trained{{/if}}">
+                <td>
+                  <button type="button" class="fatum-spec-roll-link" data-action="testSpecialization" title="Fazer Teste com {{sp.name}} (+{{sp.system.rank}} Sucessos Automáticos)">
+                    🃏 <strong>{{sp.name}}</strong>
+                  </button>
+                </td>
+                <td>
+                  <select data-item-field="system.defaultAttribute" class="fatum-select-compact">
+                    <option value="physical" {{#if (eq sp.system.defaultAttribute "physical")}}selected{{/if}}>♣️ Físico</option>
+                    <option value="social" {{#if (eq sp.system.defaultAttribute "social")}}selected{{/if}}>♥️ Social</option>
+                    <option value="mental" {{#if (eq sp.system.defaultAttribute "mental")}}selected{{/if}}>♦️ Mental</option>
+                    <option value="spiritual" {{#if (eq sp.system.defaultAttribute "spiritual")}}selected{{/if}}>♠️ Espiritual</option>
+                  </select>
+                </td>
+                <td>
+                  <select data-item-field="system.rank" data-dtype="Number" class="fatum-select-compact rank-{{sp.system.rank}}">
+                    <option value="0" {{#if (eq sp.system.rank 0)}}selected{{/if}}>0 - Ignorante (+0)</option>
+                    <option value="1" {{#if (eq sp.system.rank 1)}}selected{{/if}}>1 - Treinado (+1)</option>
+                    <option value="2" {{#if (eq sp.system.rank 2)}}selected{{/if}}>2 - Especialista (+2)</option>
+                    <option value="3" {{#if (eq sp.system.rank 3)}}selected{{/if}}>3 - Mestre (+3)</option>
+                  </select>
+                </td>
+                <td>
+                  <input type="text" data-item-field="system.specialistFocus" value="{{sp.system.specialistFocus}}" placeholder="Ex.: Armas Brancas..." class="fatum-input-compact" />
+                </td>
+                <td>
+                  <input type="text" data-item-field="system.masterFocus" value="{{sp.system.masterFocus}}" placeholder="Ex.: Esgrima Urbana..." class="fatum-input-compact" />
+                </td>
+                <td class="fatum-table-actions">
+                  <button type="button" class="fatum-icon-btn" data-action="testSpecialization" title="Testar"><i class="fa-solid fa-club"></i></button>
+                  <button type="button" class="fatum-icon-btn" data-action="editItem" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                  <button type="button" class="fatum-icon-btn" data-action="deleteItem" title="Excluir"><i class="fa-solid fa-trash"></i></button>
+                </td>
+              </tr>
+            {{else}}
+              <tr>
+                <td colspan="6" class="fvtt-ct-empty">
+                  Clique em <strong>"Carregar 12 do SRD"</strong> acima para adicionar todas as 12 Especializações oficiais (Animais, Artes, Atletismo, Conhecimento, Luta, Medicina, Percepção, Persuasão, Pontaria, Sobrevivência, Tecnologia e Veículos).
+                </td>
+              </tr>
+            {{/each}}
+          </tbody>
+        </table>
+      </div>
+
+    {{else if (eq activeTab "epiphany")}}
+      <!-- ================================================================= -->
+      <!-- ABA 2: PASSO 5 (EPIFANIA DO TARÔ) E PASSO 4 (ESTRELA DE 7 PONTAS) -->
+      <!-- ================================================================= -->
+      <div class="fatum-section-block">
+        <div class="fatum-section-header">
+          <h3>Passo 5: A Epifania (Os 22 Arcanos Maiores do Tarô)</h3>
+          <div class="fatum-section-actions">
+            <button type="button" class="fvtt-ct-btn primary mini" data-action="drawThreeEpiphanies" title="Regra de Criação: Embaralha os 22 Arcanos Maiores e sorteia 3 cartas abertas para você escolher 1">
+              🔮 Sortear 3 Arcanos Maiores
+            </button>
+          </div>
+        </div>
+
+        {{#if drawnEpiphanyChoices.length}}
+          <div class="fatum-tarot-choices-box">
+            <div class="fatum-mini-subtitle">Cartas Sorteadas na Sua Epifania (Escolha 1):</div>
+            <div class="fatum-tarot-trio">
+              {{#each drawnEpiphanyChoices as |ep|}}
+                <div class="fatum-tarot-choice-card {{#if (eq ep.key ../system.epiphany.arcanaKey)}}selected{{/if}}">
+                  <strong>{{ep.name}}</strong>
+                  <p><small><strong>Passivo:</strong> {{ep.passive}}</small></p>
+                  <p><small><strong>Ativo:</strong> {{ep.active}}</small></p>
+                  <button type="button" class="fvtt-ct-btn mini primary" data-action="selectEpiphanyChoice" data-key="{{ep.key}}">
+                    Escolher {{ep.number}}
+                  </button>
+                </div>
+              {{/each}}
+            </div>
+          </div>
+        {{/if}}
+
+        <div class="fatum-epiphany-active-card">
+          <div class="fatum-form-row-2">
+            <div>
+              <label>Arcano Maior Gravado na Alma:</label>
+              <select name="system.epiphany.arcanaKey" data-epiphany-select class="fatum-input">
+                {{#each config.epiphanies as |ep|}}
+                  <option value="{{ep.key}}" {{#if (eq ep.key ../system.epiphany.arcanaKey)}}selected{{/if}}>
+                    {{ep.name}}
+                  </option>
+                {{/each}}
+              </select>
+            </div>
+            <div>
+              <label>Usos do Dom Ativo na Cena Atual:</label>
+              <div class="fatum-inline-controls">
+                <input type="number" name="system.epiphany.activeUsedInScene" value="{{system.epiphany.activeUsedInScene}}" min="0" class="fatum-input" style="width:70px;" />
+                <button type="button" class="fvtt-ct-btn allin-btn" data-action="activateEpiphanyGift" title="1º uso na cena: Custa 1 Ficha do Saco. 2º+ uso na mesma cena (Abuso): Puxa 1 Ficha às cegas como ESTIGMA na ficha!">
+                  ✨ Invocar Dom Ativo {{#if (gt system.epiphany.activeUsedInScene 0)}}(⚠️ Abuso = +1 Estigma!){{else}}(1 Ficha do Saco){{/if}}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="fatum-gifts-grid">
+            <div class="fatum-gift-box passive">
+              <h4>👁️ Dom Passivo (Sempre Ativo)</h4>
+              <input type="text" name="system.epiphany.passiveGift" value="{{system.epiphany.passiveGift}}" class="fatum-input" />
+            </div>
+            <div class="fatum-gift-box active-gift">
+              <h4>⚡ Dom Ativo (Dobra Local do Universo)</h4>
+              <input type="text" name="system.epiphany.activeGift" value="{{system.epiphany.activeGift}}" class="fatum-input" />
+            </div>
+          </div>
+
+          <div class="fatum-inversions-preview">
+            <div class="inversion-hint angelic">
+              <strong>⚫ Inversão Angelical (1 Ficha Preta da Banca):</strong> {{system.epiphany.angelicInversion}}
+            </div>
+            <div class="inversion-hint demonic">
+              <strong>🔴 Inversão Demoníaca (1 Ficha Vermelha da Banca):</strong> {{system.epiphany.demonicInversion}}
+            </div>
+            {{#if (ne system.epiphany.inversionState "none")}}
+              <div class="fatum-active-inversion-alert">
+                ⚠️ <strong>EPIFANIA INVERTIDA PELA BANCA ({{system.epiphany.inversionState}})!</strong>
+                <button type="button" class="fvtt-ct-btn mini" data-action="clearInversion">Limpar Inversão</button>
+              </div>
+            {{/if}}
+          </div>
+        </div>
+      </div>
+
+      <!-- PASSO 4: O VÍCIO E A VIRTUDE (A ESTRELA DE SETE PONTAS DE AQUINO) -->
+      <div class="fatum-section-block">
+        <div class="fatum-section-header">
+          <h3>Passo 4: O Vício & A Virtude — Estrela de Sete Pontas ({{economy.markedStarCount}}/7)</h3>
+          <span class="fvtt-ct-badge-gold">Bônus Permanente do Grupo: +{{economy.baseBonus}} Livre-Arbítrio</span>
+        </div>
+
+        <div class="fatum-form-row-2">
+          <div class="fatum-morality-box vice">
+            <h4>🔥 Meu Vício (Isca Infernal)</h4>
+            <select name="system.morality.viceAxis" data-dtype="Number" class="fatum-input">
+              {{#each config.aquinasStar as |ax|}}
+                <option value="{{ax.index}}" {{#if (eq ax.index ../system.morality.viceAxis)}}selected{{/if}}>
+                  Eixo {{ax.index}}: {{ax.vice}} (oposto a {{ax.virtue}})
+                </option>
+              {{/each}}
+            </select>
+            <div class="fatum-morality-buttons">
+              <button type="button" class="fvtt-ct-btn danger mini" data-action="sufferViceVirtue" data-polarity="vice" title="Cedeu ao Vício e sofreu as consequências em cena: Marca a ponta na Estrela de todos e adiciona +1 Ficha Vermelha ao Saco!">
+                🔥 Ceder & Sofrer Consequência (+1 🔴 no Saco + Ponta)
+              </button>
+              <button type="button" class="fvtt-ct-btn mini" data-action="resistViceVirtue" data-trait="Vício" title="A Resistência: Gasta 1 Ficha do Saco para ignorar a isca pela lógica tática">
+                🛡️ Resistir à Isca (-1 Ficha do Saco)
+              </button>
+            </div>
+          </div>
+
+          <div class="fatum-morality-box virtue">
+            <h4>🕊️ Minha Virtude (Isca Divina)</h4>
+            <select name="system.morality.virtueAxis" data-dtype="Number" class="fatum-input">
+              {{#each config.aquinasStar as |ax|}}
+                <option value="{{ax.index}}" {{#if (eq ax.index ../system.morality.virtueAxis)}}selected{{/if}}>
+                  Eixo {{ax.index}}: {{ax.virtue}} (oposto a {{ax.vice}})
+                </option>
+              {{/each}}
+            </select>
+            <div class="fatum-morality-buttons">
+              <button type="button" class="fvtt-ct-btn primary mini" data-action="sufferViceVirtue" data-polarity="virtue" title="Sustentou a Virtude e sofreu as consequências em cena: Marca a ponta na Estrela de todos e adiciona +1 Ficha Preta ao Saco!">
+                🕊️ Sustentar & Sofrer Consequência (+1 ⚫ no Saco + Ponta)
+              </button>
+              <button type="button" class="fvtt-ct-btn mini" data-action="resistViceVirtue" data-trait="Virtude" title="A Resistência: Gasta 1 Ficha do Saco para ignorar a isca pela lógica tática">
+                🛡️ Resistir à Isca (-1 Ficha do Saco)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="fatum-star-mini-tracker">
+          {{#each starAxes as |ax|}}
+            <div class="fatum-star-pill {{#if ax.marked}}marked{{/if}}">
+              <strong>#{{ax.index}} {{#if ax.marked}}★{{else}}☆{{/if}}</strong>
+              <span>{{ax.vice}} ↔ {{ax.virtue}}</span>
+            </div>
+          {{/each}}
+        </div>
+      </div>
+
+    {{else if (eq activeTab "stigmas")}}
+      <!-- ================================================================= -->
+      <!-- ABA 3: SEÇÃO 5 (CORRUPÇÃO, ESTIGMAS E METAMORFOSE NARRATIVA)      -->
+      <!-- ================================================================= -->
+      <div class="fatum-section-block">
+        <div class="fatum-section-header">
+          <h3>Seção 5: Corrupção e Estigmas — O Preço da Alma ({{system.stigmas.total}} / 10)</h3>
+          {{#if system.stigmas.isLostSoul}}
+            <span class="fatum-lost-soul-alert">💀 10 ESTIGMAS: LIVRE-ARBÍTRIO EXTINTO!</span>
+          {{/if}}
+        </div>
+
+        <div class="fatum-form-row-2">
+          <div class="fatum-stigma-counter-card black">
+            <h4>⚫ Estigmas Pretos (Marca da Cúria Celeste — Ordem)</h4>
+            <div class="fatum-inline-controls">
+              <input type="number" name="system.stigmas.black" value="{{system.stigmas.black}}" min="0" max="10" class="fatum-attr-score-input" />
+              <button type="button" class="fvtt-ct-btn mini" data-action="expurgateStigma" data-color="black" title="Um Estigma só pode ser expurgado através de um sacrifício mortal genuíno e doloroso">
+                🕊️ Expurgar 1 Estigma Preto (Sacrifício)
+              </button>
+            </div>
+            <p class="fatum-hint-text">
+              Frieza emocional crescente, pupilas de simetria antinatural, sangue que coagula em padrões geométricos, sombra dessincronizada, obsessão implacável por regras, pureza e promessas literais.
+            </p>
+          </div>
+
+          <div class="fatum-stigma-counter-card red">
+            <h4>🔴 Estigmas Vermelhos (Marca dos Círculos — Entropia)</h4>
+            <div class="fatum-inline-controls">
+              <input type="number" name="system.stigmas.red" value="{{system.stigmas.red}}" min="0" max="10" class="fatum-attr-score-input" />
+              <button type="button" class="fvtt-ct-btn mini" data-action="expurgateStigma" data-color="red" title="Um Estigma só pode ser expurgado através de um sacrifício mortal genuíno e doloroso">
+                🕊️ Expurgar 1 Estigma Vermelho (Sacrifício)
+              </button>
+            </div>
+            <p class="fatum-hint-text">
+              Calor febril constante, odor de ozônio ou enxofre sob estresse, veias escuras pulsantes, eletrônicos falhando ao toque, impulsos viscerais de excesso, fúria e destruição.
+            </p>
+          </div>
+        </div>
+
+        <div class="fatum-metamorphosis-box">
+          <h4>Estado Atual da Metamorfose Narrativa: {{system.stigmas.dominanceLabel}}</h4>
+          <p>{{system.stigmas.metamorphosisHint}}</p>
+          <label>Manifestações Físicas e Comportamentais Descritas no seu Arcano:</label>
+          <textarea name="system.stigmas.manifestations" rows="4" class="fatum-textarea" placeholder="Registre aqui as deformações sobrenaturais conforme os Estigmas se acumulam...">{{system.stigmas.manifestations}}</textarea>
+        </div>
+      </div>
+
+    {{else}}
+      <!-- ================================================================= -->
+      <!-- ABA 4: EQUIPAMENTOS, FERIMENTOS E BIOGRAFIA NOIR                  -->
+      <!-- ================================================================= -->
+      <div class="fatum-section-block">
+        <div class="fatum-section-header">
+          <h3>Estado Físico & Equipamentos / Relíquias</h3>
+          <button type="button" class="fvtt-ct-btn primary mini" data-action="createItem" data-type="equipment">
+            + Adicionar Equipamento / Relíquia
+          </button>
+        </div>
+
+        <div class="fatum-form-row-2" style="margin-bottom:10px;">
+          <div>
+            <label>Ferimentos / Condições em Cena:</label>
+            <input type="text" name="system.wounds.conditions" value="{{system.wounds.conditions}}" class="fatum-input" placeholder="Ex.: Costela trincada, Sangramento no ombro..." />
+          </div>
+          <div style="display:flex; align-items:center; gap:12px; padding-top:18px;">
+            <label class="fatum-checkbox-label">
+              <input type="checkbox" name="system.wounds.aliveInScene" {{checked system.wounds.aliveInScene}} />
+              Vivo / Presente na Cena (Conta para o Imposto do Relógio do Apocalipse)
+            </label>
+          </div>
+        </div>
+
+        <table class="fatum-spec-table">
+          <thead>
+            <tr>
+              <th>Item / Relíquia</th>
+              <th>Categoria</th>
+              <th>Efeito / Notas</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{#each equipments as |eqItem|}}
+              <tr data-item-id="{{eqItem.id}}">
+                <td><strong>{{eqItem.name}}</strong></td>
+                <td>{{eqItem.system.category}}</td>
+                <td>{{eqItem.system.damageOrEffect}}</td>
+                <td class="fatum-table-actions">
+                  <button type="button" class="fatum-icon-btn" data-action="chatItem" title="Enviar ao Chat"><i class="fa-solid fa-comment"></i></button>
+                  <button type="button" class="fatum-icon-btn" data-action="editItem" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                  <button type="button" class="fatum-icon-btn" data-action="deleteItem" title="Excluir"><i class="fa-solid fa-trash"></i></button>
+                </td>
+              </tr>
+            {{else}}
+              <tr>
+                <td colspan="4" class="fvtt-ct-empty">Nenhum equipamento ou relíquia cadastrado.</td>
+              </tr>
+            {{/each}}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="fatum-section-block">
+        <h3>Histórico Noir & O Dia em que o Véu Estilhaçou</h3>
+        <textarea name="system.notes" rows="6" class="fatum-textarea" placeholder="Relate como foi o trauma ou revelação extrema em que você enxergou o Véu partido, suas dívidas com a Banca e anotações de investigação...">{{system.notes}}</textarea>
+      </div>
+    {{/if}}
+  </section>
+</div>

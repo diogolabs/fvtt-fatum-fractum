@@ -1,0 +1,550 @@
+<div class="fvtt-card-table-container fatum-banca-container">
+  <!-- BARRA DE TOPO: ECONOMIA DO LIVRE-ARBÍTRIO, RESERVA DA BANCA E RELÓGIO DO APOCALIPSE -->
+  <header class="fvtt-ct-toolbar fatum-banca-header">
+    <div class="fatum-economy-pills">
+      <!-- SACO DO LIVRE-ARBÍTRIO (COLETIVO) -->
+      <div class="fatum-econ-pill bag-pill" title="Reserva coletiva de Fichas Pretas (Ordem) e Vermelhas (Entropia) sorteadas às cegas">
+        <span class="pill-icon">🎒</span>
+        <div class="pill-details">
+          <span class="pill-title">Saco do Livre-Arbítrio</span>
+          <span class="pill-value">
+            <strong>{{economy.bagTotal}}</strong> ficha(s)
+            <small>(Meta Inicial: {{economy.maxFreeWill}})</small>
+          </span>
+          {{#if isGM}}
+            <span class="pill-gm-peek" title="Visão exclusiva do Arauto (GM)">
+              [⚫ {{economy.blackInBag}} | 🔴 {{economy.redInBag}}]
+            </span>
+          {{/if}}
+        </div>
+        {{#if isGM}}
+          <div class="pill-gm-controls">
+            <button type="button" class="fvtt-ct-btn mini" data-action="adjustBagChip" data-color="black" data-op="add" title="Adicionar 1 Ficha Preta ao Saco">+⚫</button>
+            <button type="button" class="fvtt-ct-btn mini" data-action="adjustBagChip" data-color="red" data-op="add" title="Adicionar 1 Ficha Vermelha ao Saco">+🔴</button>
+          </div>
+        {{/if}}
+      </div>
+
+      <!-- RESERVA DA BANCA (ARAUTO) -->
+      <div class="fatum-econ-pill banca-pill" title="Fichas abertas na mesa conquistadas pela Banca">
+        <span class="pill-icon">🏦</span>
+        <div class="pill-details">
+          <span class="pill-title">A Banca (Arauto)</span>
+          <span class="pill-value">
+            <span class="chip-black-badge">⚫ {{economy.bancaReserve.black}} Ordem</span>
+            <span class="chip-red-badge">🔴 {{economy.bancaReserve.red}} Entropia</span>
+          </span>
+        </div>
+        {{#if isGM}}
+          <div class="pill-gm-controls">
+            <button type="button" class="fvtt-ct-btn mini" data-action="adjustBancaChip" data-color="black" data-delta="1">+⚫</button>
+            <button type="button" class="fvtt-ct-btn mini" data-action="adjustBancaChip" data-color="black" data-delta="-1">-⚫</button>
+            <button type="button" class="fvtt-ct-btn mini" data-action="adjustBancaChip" data-color="red" data-delta="1">+🔴</button>
+            <button type="button" class="fvtt-ct-btn mini" data-action="adjustBancaChip" data-color="red" data-delta="-1">-🔴</button>
+          </div>
+        {{/if}}
+      </div>
+
+      <!-- RELÓGIO DO APOCALIPSE (BARALHO DO DESTINO) -->
+      <div class="fatum-econ-pill clock-pill" title="Quando a 52ª carta é sacada, a Banca recebe +1 ficha por personagem vivo na cena">
+        <span class="pill-icon">🕰️</span>
+        <div class="pill-details">
+          <span class="pill-title">Relógio do Apocalipse</span>
+          <span class="pill-value">
+            {{#if deck}}
+              <strong>{{deck.availableCount}} / {{deck.totalCount}}</strong> cartas no Baralho
+            {{else}}
+              Baralho não inicializado
+            {{/if}}
+          </span>
+          <small>Descarte: {{discard.count}} | Ciclos: {{economy.apocalypseTriggers}}</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABAS DE NAVEGAÇÃO DA MESA DA BANCA -->
+    <div class="fvtt-ct-modes">
+      <button type="button" class="fvtt-ct-btn {{#if (eq activeSubTab 'showdown')}}active{{/if}}" data-action="switchSubTab" data-tab="showdown">
+        <i class="fa-solid fa-hat-wizard"></i> Showdown Cósmico & Banca
+      </button>
+      <button type="button" class="fvtt-ct-btn {{#if (eq activeSubTab 'star')}}active{{/if}}" data-action="switchSubTab" data-tab="star">
+        <i class="fa-solid fa-star-of-david"></i> Estrela de 7 Pontas ({{economy.markedStarCount}}/7)
+      </button>
+      <button type="button" class="fvtt-ct-btn {{#if (eq activeSubTab 'deck')}}active{{/if}}" data-action="switchSubTab" data-tab="deck">
+        <i class="fa-solid fa-layer-group"></i> Baralho & Mão ({{deck.availableCount}})
+      </button>
+      <button type="button" class="fvtt-ct-btn primary" data-action="openQuickTest">
+        <i class="fa-solid fa-club"></i> Sacar Teste
+      </button>
+    </div>
+  </header>
+
+  <div class="fvtt-ct-main-grid">
+    <!-- COLUNA ESQUERDA: CONTROLES DO SACO, BANCA, COBRANÇA, INVERSÕES E BARALHO -->
+    <aside class="fvtt-ct-sidebar-zones">
+      {{#if isGM}}
+        <div class="fvtt-ct-zone-box">
+          <h4><i class="fa-solid fa-crown"></i> Preparação da Sessão (Arauto)</h4>
+          <div class="fatum-sidebar-row">
+            <label>Nº Jogadores:</label>
+            <input type="number" name="blindBagPlayerCount" value="{{economy.activePlayersCount}}" min="1" max="10" class="fvtt-ct-custom-bet-input" />
+            <button type="button" class="fvtt-ct-btn primary mini" data-action="prepareBlindBag" title="Sorteia às cegas 1 + Nº de jogadores (+ bônus da Estrela) fichas Pretas/Vermelhas e zera a Banca">
+              🎲 Sortear Saco
+            </button>
+          </div>
+          <div class="fvtt-ct-zone-buttons" style="margin-top:6px;">
+            <button type="button" class="fvtt-ct-btn mini" data-action="bootstrapZones">
+              <i class="fa-solid fa-magic"></i> Preparar Baralho (52)
+            </button>
+            <button type="button" class="fvtt-ct-btn mini" data-action="resetSessionShowdowns" title="Libera novamente o Showdown Cósmico (1x/sessão) para todos os Arcanos">
+              🔄 Resetar Sessão
+            </button>
+            <button type="button" class="fvtt-ct-btn danger mini" data-action="triggerApocalypse" title="Dispara manualmente o Imposto Cósmico do Relógio do Apocalipse e reembaralha">
+              🕰️ Disparar Apocalipse
+            </button>
+          </div>
+        </div>
+
+        <div class="fvtt-ct-zone-box">
+          <h4><i class="fa-solid fa-gavel"></i> Cobrança & Inversão de Epifania</h4>
+          <select name="cobrancaActorId" class="fatum-select-compact">
+            {{#each arcanos as |arc|}}
+              <option value="{{arc.id}}" {{#if arc.isDefault}}selected{{/if}}>{{arc.name}} ({{arc.epiphanyName}})</option>
+            {{/each}}
+          </select>
+          <div class="fvtt-ct-zone-buttons" style="margin-top:6px;">
+            <button type="button" class="fvtt-ct-btn mini" data-action="bancaCobrancaToBag" data-color="any" title="Arauto gasta 1 Ficha da Banca -> Saco do Livre-Arbítrio para forçar o Problemão do Arcano em cena">
+              🏦➡️🎒 Cobrança (Problemão)
+            </button>
+          </div>
+          <hr class="fatum-hr" />
+          <div class="fatum-mini-subtitle">Inverter Epifania (Queimar da Banca):</div>
+          <div class="fvtt-ct-zone-buttons">
+            <button type="button" class="fvtt-ct-btn mini" data-action="burnInversion" data-mode="angelic" title="Queima 1 Ficha Preta: Inversão Angelical (Dogmática/Paralisante)">
+              ⚫ Angelical (1)
+            </button>
+            <button type="button" class="fvtt-ct-btn mini" data-action="burnInversion" data-mode="demonic" title="Queima 1 Ficha Vermelha: Inversão Demoníaca (Caótica/Brutal)">
+              🔴 Demoníaca (1)
+            </button>
+            <button type="button" class="fvtt-ct-btn danger mini" data-action="burnInversion" data-mode="crossfire" title="Queima 1 Preta + 1 Vermelha: Fogo Cruzado (Dispara Dom Ativo contra a vontade!)">
+              ⚡ Fogo Cruzado (1⚫+1🔴)
+            </button>
+          </div>
+        </div>
+      {{/if}}
+
+      <div class="fvtt-ct-zone-box">
+        <h4><i class="fa-solid fa-hand-fist"></i> Ações do Livre-Arbítrio</h4>
+        <p class="fatum-hint-text">Resistir à isca de Vício/Virtude, dar Carteirada ou ativar Dom Ativo envia 1 Ficha às cegas do Saco para a Banca:</p>
+        <button type="button" class="fvtt-ct-btn primary" style="width:100%;" data-action="drawBlindChipToBanca">
+          🎒 ➡️ 🏦 Gastar 1 Ficha do Saco
+        </button>
+      </div>
+
+      <!-- STATUS DOS ARCANOS NA MESA -->
+      <div class="fvtt-ct-zone-box fvtt-ct-players-bank">
+        <h4><i class="fa-solid fa-users"></i> Arcanos na Mesa</h4>
+        <div class="fvtt-ct-player-list">
+          {{#each arcanos as |arc|}}
+            <div class="fvtt-ct-player-row">
+              <div class="fvtt-ct-player-info">
+                <strong>{{arc.name}}</strong>
+                <span class="fvtt-ct-player-bet">{{arc.epiphanyName}}</span>
+                <span class="fatum-stigma-inline">
+                  Estigmas: ⚫ {{arc.stigmasBlack}} | 🔴 {{arc.stigmasRed}} ({{arc.stigmasTotal}}/10)
+                </span>
+              </div>
+              <span class="fatum-showdown-tag {{#if arc.showdownUsed}}used{{else}}ready{{/if}}">
+                {{#if arc.showdownUsed}}Showdown Usado{{else}}Showdown Pronto{{/if}}
+              </span>
+            </div>
+          {{else}}
+            <p class="fvtt-ct-empty">Crie um Ator do tipo "Arcano" para aparecer aqui.</p>
+          {{/each}}
+        </div>
+      </div>
+    </aside>
+
+    <!-- ÁREA CENTRAL: SHOWDOWN CÓSMICO / ESTRELA DE AQUINO / BARALHO -->
+    <main class="fvtt-ct-battlefield">
+      {{#if (eq activeSubTab "showdown")}}
+        <!-- =============================================================== -->
+        <!-- ABA 1: ARENA DO SHOWDOWN CÓSMICO (TEXAS HOLD'EM CONTRA A BANCA) -->
+        <!-- =============================================================== -->
+        <div class="fvtt-ct-zone-header">
+          <h3>
+            🃏 Showdown Cósmico — Dobrar a Realidade contra A Banca
+          </h3>
+          {{#if showdown.active}}
+            <button type="button" class="fvtt-ct-btn danger mini" data-action="clearShowdown">
+              <i class="fa-solid fa-broom"></i> Encerrar / Limpar Mesa
+            </button>
+          {{/if}}
+        </div>
+
+        {{#unless showdown.active}}
+          <!-- FORMULÁRIO DE CONVOCAÇÃO DO SHOWDOWN CÓSMICO -->
+          <div class="fatum-showdown-convocation-box">
+            <h4><i class="fa-solid fa-bolt"></i> 1. A Convocação e o Desejo (Limite: 1 vez por sessão)</h4>
+            <p class="fatum-hint-text">A Banca nunca pode convocar um Showdown. Pause o jogo, declare o que quer que aconteça na realidade e puxe as fichas às cegas do Saco do Livre-Arbítrio:</p>
+            <div class="fatum-showdown-form-grid">
+              <div>
+                <label>Arcano Convocador:</label>
+                <select name="showdownActorId" class="fatum-input">
+                  {{#each arcanos as |arc|}}
+                    <option value="{{arc.id}}" {{#if arc.isDefault}}selected{{/if}}>
+                      {{arc.name}} ({{#if arc.showdownUsed}}Já usou nesta sessão{{else}}Disponível{{/if}})
+                    </option>
+                  {{/each}}
+                </select>
+              </div>
+              <div>
+                <label>Grau de Dobra da Realidade (Aposta às Cegas):</label>
+                <select name="showdownDegree" class="fatum-input">
+                  <option value="1">1 Ficha — Lógico (Improvável, limite da sorte humana)</option>
+                  <option value="2">2 Fichas — Ilógico (Sincronia absurda do ambiente)</option>
+                  <option value="3">3 Fichas — Impossível (Rasga as leis da física/causalidade)</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-top:8px;">
+              <label>Declaração do Desejo (O que vai acontecer na realidade se você vencer):</label>
+              <input type="text" name="showdownWish" class="fatum-input" placeholder="Ex.: O disparo ricocheteia no lustre e desarma o Executor Celeste antes que ele execute o refém!" />
+            </div>
+            <div style="margin-top:10px; display:flex; justify-content:flex-end;">
+              <button type="button" class="fvtt-ct-btn allin-btn" data-action="startShowdown">
+                🔥 Convocar A Banca & Abrir o Flop!
+              </button>
+            </div>
+          </div>
+        {{else}}
+          <!-- MESA DE SHOWDOWN ATIVA -->
+          <div class="fvtt-ct-solo-arena">
+            <!-- BANNER DO DESEJO E DAS FICHAS SORTEADAS ÀS CEGAS -->
+            <div class="fatum-active-wish-bar">
+              <div class="fatum-wish-header">
+                <strong>🌟 Desejo de {{showdown.actorName}} ({{showdown.degreeLabel}}):</strong>
+                <span class="fatum-matiz-badge">{{showdown.dominanceLabel}}</span>
+              </div>
+              <blockquote class="fatum-wish-quote">"{{showdown.wish}}"</blockquote>
+              <div class="fatum-drawn-chips-row">
+                <span>Fichas Apostadas do Saco:</span>
+                {{#each showdown.chipBadges as |ch|}}
+                  <span class="fatum-chip-token {{#if ch.isBlack}}black{{else}}red{{/if}}">
+                    {{ch.label}}
+                  </span>
+                {{/each}}
+              </div>
+            </div>
+
+            {{#if showdown.isRevealed}}
+              <div class="fvtt-ct-solo-result-banner {{#if showdown.isWin}}win{{else}}lose{{/if}}">
+                <div class="fvtt-ct-solo-result-title">
+                  {{#if showdown.isWin}}🌟 O LIVRE-ARBÍTRIO DOBROU A REALIDADE!{{else}}💀 A BANCA RECOLHEU SUA ALMA EM ESTIGMAS!{{/if}}
+                </div>
+                <div class="fvtt-ct-solo-result-desc">{{showdown.resultSummary}}</div>
+                <div class="fvtt-ct-solo-result-hands">
+                  <span><strong>Mão de {{showdown.actorName}}:</strong> {{showdown.playerHandName}}</span>
+                  <span>•</span>
+                  <span><strong>Mão da Banca:</strong> {{showdown.bancaHandName}}</span>
+                </div>
+              </div>
+            {{/if}}
+
+            <!-- ETAPA 4: O FLERTE E A DECISÃO (INTERAÇÃO DRAMÁTICA ENTRE ARAUTO E JOGADOR) -->
+            <div class="fatum-flirt-stage-box">
+              {{#if showdown.bancaFlirtText}}
+                <div class="fatum-dialogue-bubble banca">
+                  <strong>🎩 Flerte da Banca:</strong> {{showdown.bancaFlirtText}}
+                </div>
+              {{/if}}
+              {{#if showdown.playerFlirtText}}
+                <div class="fatum-dialogue-bubble player">
+                  <strong>🔥 Contra-Flerte de {{showdown.actorName}}:</strong> {{showdown.playerFlirtText}}
+                </div>
+              {{/if}}
+
+              {{#if showdown.isFlirtBancaStage}}
+                {{#if isGM}}
+                  <div class="fatum-flirt-controls">
+                    <input type="text" name="bancaFlirtInput" class="fatum-input" placeholder="Provocação, blefe ou tentação da Banca antes da decisão do jogador..." />
+                    {{#if (eq showdown.dominance "tie")}}
+                      <select name="bancaTiebreaker" class="fatum-select-compact">
+                        <option value="order">Desempate: Cúria Celeste (Ordem ⚫)</option>
+                        <option value="entropy">Desempate: Círculos (Entropia 🔴)</option>
+                      </select>
+                    {{/if}}
+                    <button type="button" class="fvtt-ct-btn primary" data-action="submitBancaFlirt">
+                      🎩 Enviar Flerte da Banca
+                    </button>
+                  </div>
+                {{else}}
+                  <p class="fatum-step-prompt">🎩 <em>Aguardando o Arauto realizar o Flerte inicial da Banca...</em></p>
+                {{/if}}
+              {{/if}}
+
+              {{#if showdown.isPlayerDecisionStage}}
+                <div class="fatum-player-decision-panel">
+                  <div class="fatum-decision-buttons">
+                    <button type="button" class="fvtt-ct-btn danger" data-action="showdownAction" data-showdown-action="player_fold" title="Recua da dobra: a realidade não muda e as fichas apostadas vão para a reserva da Banca">
+                      🏳️ Dar Fold (Recuar — Fichas vão p/ Banca)
+                    </button>
+                    <button type="button" class="fvtt-ct-btn allin-btn" data-action="showdownAction" data-showdown-action="call" title="Paga para ver e revela as cartas imediatamente!">
+                      📞 Dar Call (Pagar para Ver!)
+                    </button>
+                  </div>
+                  <div class="fatum-counter-flirt-row">
+                    <input type="text" name="playerFlirtInput" class="fatum-input" placeholder="Ou faça um Flerte interpretando seu Arcano para jogar a decisão de volta para a Banca..." />
+                    <label class="fatum-checkbox-label" title="Se vencer o Showdown após canalizar sua Epifania no Flerte, você ativa seu Dom Ativo gratuitamente na cena!">
+                      <input type="checkbox" name="channelEpiphanyOnFlirt" checked /> Canalizar Epifania (Dom Ativo Grátis se Vencer)
+                    </label>
+                    <button type="button" class="fvtt-ct-btn primary" data-action="submitPlayerFlirt">
+                      🔥 Devolver Flerte p/ Banca
+                    </button>
+                  </div>
+                </div>
+              {{/if}}
+
+              {{#if showdown.isBancaResponseStage}}
+                <div class="fatum-banca-forced-panel">
+                  <p class="fatum-step-prompt">⚡ <strong>{{showdown.actorName}} devolveu o Flerte!</strong> Pelas regras do SRD, a Banca agora deve escolher obrigatoriamente entre <strong>Fold</strong> ou <strong>Call</strong> (sem novos flertes):</p>
+                  {{#if isGM}}
+                    <div class="fatum-decision-buttons">
+                      <button type="button" class="fvtt-ct-btn primary" data-action="showdownAction" data-showdown-action="banca_fold" title="A Banca recua: o jogador vence, o desejo se realiza e as fichas voltam ao Saco">
+                        🏳️ Banca dá Fold (Jogador Vence!)
+                      </button>
+                      <button type="button" class="fvtt-ct-btn allin-btn" data-action="showdownAction" data-showdown-action="call" title="A Banca paga para ver: revela as mãos de Poker!">
+                        📞 Banca dá Call (Revelar Cartas!)
+                      </button>
+                    </div>
+                  {{/if}}
+                </div>
+              {{/if}}
+            </div>
+
+            <!-- MÃO DA BANCA VS. MÃO DO ARCANO LADO A LADO -->
+            <div class="fvtt-ct-solo-duel-row">
+              <div class="fvtt-ct-solo-side-box">
+                <h4>
+                  🎩 Mão Secreta da Banca (2 Cartas)
+                  {{#if showdown.canSeeBancaCards}}
+                    <span class="fvtt-ct-badge-gold">{{showdown.bancaLiveEval}}</span>
+                  {{/if}}
+                </h4>
+                <div class="fvtt-ct-card-grid">
+                  {{#each showdown.bancaCards as |card|}}
+                    <div class="fvtt-ct-card">
+                      {{#if ../showdown.canSeeBancaCards}}
+                        <div class="fvtt-ct-solo-card-face {{#if card.isRed}}is-red{{/if}}">
+                          <span class="fvtt-ct-solo-corner">{{card.shortLabel}}</span>
+                          <span class="fvtt-ct-solo-big-suit">{{card.symbol}}</span>
+                        </div>
+                        <div class="fvtt-ct-card-title">{{card.name}}</div>
+                      {{else}}
+                        <div class="fvtt-ct-solo-card-back">
+                          <i class="fa-solid fa-eye-slash"></i>
+                          <span>Oculta no Véu</span>
+                        </div>
+                        <div class="fvtt-ct-card-title">Carta da Banca</div>
+                      {{/if}}
+                    </div>
+                  {{/each}}
+                </div>
+              </div>
+
+              <div class="fvtt-ct-solo-side-box">
+                <h4>
+                  🧑 Mão de {{showdown.actorName}} (2 Cartas)
+                  {{#if showdown.canSeePlayerCards}}
+                    <span class="fvtt-ct-badge-gold">{{showdown.playerLiveEval}}</span>
+                  {{/if}}
+                </h4>
+                <div class="fvtt-ct-card-grid">
+                  {{#each showdown.playerCards as |card|}}
+                    <div class="fvtt-ct-card">
+                      {{#if ../showdown.canSeePlayerCards}}
+                        <div class="fvtt-ct-solo-card-face {{#if card.isRed}}is-red{{/if}}">
+                          <span class="fvtt-ct-solo-corner">{{card.shortLabel}}</span>
+                          <span class="fvtt-ct-solo-big-suit">{{card.symbol}}</span>
+                        </div>
+                        <div class="fvtt-ct-card-title">{{card.name}}</div>
+                      {{else}}
+                        <div class="fvtt-ct-solo-card-back">
+                          <i class="fa-solid fa-lock"></i>
+                          <span>Mão do Arcano</span>
+                        </div>
+                        <div class="fvtt-ct-card-title">Oculta</div>
+                      {{/if}}
+                    </div>
+                  {{/each}}
+                </div>
+              </div>
+            </div>
+
+            <!-- O FLOP (3 CARTAS COMUNITÁRIAS NO CENTRO DA MESA) -->
+            <div class="fvtt-ct-dealer-board">
+              {{#each showdown.flopSlots as |slot|}}
+                <div class="fvtt-ct-dealer-slot {{#if slot.card}}filled{{/if}}">
+                  <div class="fvtt-ct-slot-label">{{slot.label}}</div>
+                  {{#if slot.card}}
+                    <div class="fvtt-ct-card">
+                      <div class="fvtt-ct-solo-card-face {{#if slot.card.isRed}}is-red{{/if}}">
+                        <span class="fvtt-ct-solo-corner">{{slot.card.shortLabel}}</span>
+                        <span class="fvtt-ct-solo-big-suit">{{slot.card.symbol}}</span>
+                      </div>
+                      <div class="fvtt-ct-card-title">{{slot.card.name}}</div>
+                    </div>
+                  {{else}}
+                    <div class="fvtt-ct-slot-placeholder">
+                      <span>Aguardando {{slot.label}}</span>
+                    </div>
+                  {{/if}}
+                </div>
+              {{/each}}
+            </div>
+          </div>
+        {{/unless}}
+
+      {{else if (eq activeSubTab "star")}}
+        <!-- =============================================================== -->
+        <!-- ABA 2: A ESTRELA DE SETE PONTAS DE SÃO TOMÁS DE AQUINO          -->
+        <!-- =============================================================== -->
+        <div class="fvtt-ct-zone-header">
+          <h3>
+            ✡️ A Estrela de Sete Pontas (São Tomás de Aquino) — Progresso: {{economy.markedStarCount}} / 7
+          </h3>
+          <span class="fvtt-ct-badge-gold">Ciclos Completos: +{{economy.baseBonus}} Livre-Arbítrio Permanente</span>
+        </div>
+
+        <p class="fatum-hint-text">
+          Sempre que um Arcano ceder a um Vício ou sustentar uma Virtude e <strong>sofrer as consequências disso em cena</strong>, marque a ponta abaixo. Se a característica estiver escrita na ficha do personagem, o grupo ganha <strong>+1 Ficha imediata</strong> no Saco do Livre-Arbítrio (🔴 Vermelha p/ Vício | ⚫ Preta p/ Virtude). Ao completar as 7 pontas, o Livre-Arbítrio do grupo sobe permanentemente em +1!
+        </p>
+
+        <div class="fatum-sidebar-row" style="margin-bottom:8px;">
+          <label>Arcano que sofreu a consequência em cena:</label>
+          <select name="starActorId" class="fatum-input" style="max-width:280px;">
+            {{#each arcanos as |arc|}}
+              <option value="{{arc.id}}" {{#if arc.isDefault}}selected{{/if}}>{{arc.name}}</option>
+            {{/each}}
+          </select>
+        </div>
+
+        <div class="fatum-star-grid">
+          {{#each starAxes as |ax|}}
+            <div class="fatum-star-axis-card {{#if ax.marked}}is-marked{{/if}}">
+              <div class="star-axis-header">
+                <span class="star-point-num">Ponta #{{ax.index}}</span>
+                <span class="star-point-status">{{#if ax.marked}}★ MARCADA{{else}}☆ Pendente{{/if}}</span>
+              </div>
+              <div class="star-axis-poles">
+                <div class="star-pole vice">
+                  <strong>🔥 {{ax.vice}}</strong>
+                  <small>Vício (Isca Infernal)</small>
+                  <button type="button" class="fvtt-ct-btn danger mini" data-action="markStarAxis" data-axis="{{ax.index}}" data-polarity="vice">
+                    Ceder ao Vício (+🔴)
+                  </button>
+                </div>
+                <div class="star-pole-divider">↔</div>
+                <div class="star-pole virtue">
+                  <strong>🕊️ {{ax.virtue}}</strong>
+                  <small>Virtude (Isca Divina)</small>
+                  <button type="button" class="fvtt-ct-btn primary mini" data-action="markStarAxis" data-axis="{{ax.index}}" data-polarity="virtue">
+                    Sustentar Virtude (+⚫)
+                  </button>
+                </div>
+              </div>
+            </div>
+          {{/each}}
+        </div>
+
+      {{else}}
+        <!-- =============================================================== -->
+        <!-- ABA 3: INSPEÇÃO DO BARALHO DO DESTINO (52 CARTAS) E DESCARTE    -->
+        <!-- =============================================================== -->
+        <div class="fvtt-ct-zone-header">
+          <h3>
+            🃏 Baralho do Destino ({{deck.availableCount}} disponíveis de {{deck.totalCount}}) & Descarte ({{discard.count}})
+          </h3>
+          <div class="fvtt-ct-zone-buttons">
+            <button type="button" class="fvtt-ct-btn" data-action="drawManualCard" data-count="1">
+              <i class="fa-solid fa-hand-holding"></i> Sacar 1 p/ Minha Mão
+            </button>
+            <button type="button" class="fvtt-ct-btn" data-action="shuffleDeck">
+              <i class="fa-solid fa-shuffle"></i> Embaralhar
+            </button>
+            {{#if isGM}}
+              <button type="button" class="fvtt-ct-btn danger" data-action="recallDeck">
+                <i class="fa-solid fa-rotate-left"></i> Resetar 52 Cartas
+              </button>
+            {{/if}}
+          </div>
+        </div>
+
+        <p class="fatum-hint-text">
+          <strong>Regra de Fluxo do Baralho (Seção 2.6):</strong> Nos testes de atributo, apenas as cartas sacadas do <strong>Naipe Exato</strong> (que geraram sucessos) vão para o Descarte abaixo. Todas as demais cartas voltam automaticamente para o <strong>fundo do baralho</strong>, mantendo o Relógio do Apocalipse sob controle.
+        </p>
+
+        <h4>Cartas no Descarte ({{discard.count}} / 52):</h4>
+        <div class="fvtt-ct-card-grid">
+          {{#each discard.cards as |card|}}
+            <div class="fvtt-ct-card">
+              <div class="fvtt-ct-solo-card-face {{#if card.isRed}}is-red{{/if}}">
+                <span class="fvtt-ct-solo-corner">{{card.shortLabel}}</span>
+                <span class="fvtt-ct-solo-big-suit">{{card.symbol}}</span>
+              </div>
+              <div class="fvtt-ct-card-title">{{card.name}}</div>
+            </div>
+          {{else}}
+            <p class="fvtt-ct-empty">Nenhuma carta no Descarte ainda.</p>
+          {{/each}}
+        </div>
+      {{/if}}
+    </main>
+  </div>
+
+  <!-- DOCK INFERIOR: MÃO PRIVADA DO JOGADOR (BASEADO EM FVTT-CARD-TABLE) -->
+  <footer class="fvtt-ct-hand-dock">
+    <div class="fvtt-ct-hand-header">
+      <div class="fvtt-ct-hand-title-group">
+        <h4>
+          <i class="fa-solid fa-lock"></i>
+          {{#if hand}}
+            {{hand.name}} ({{hand.cards.length}} cartas manuais)
+          {{else}}
+            Mão Privada
+          {{/if}}
+        </h4>
+      </div>
+      <div class="fvtt-ct-hand-controls">
+        <button type="button" class="fvtt-ct-btn" data-action="drawManualCard" data-count="1">
+          + Sacar 1 Carta Manual
+        </button>
+      </div>
+    </div>
+
+    <div class="fvtt-ct-hand-cards">
+      {{#each hand.cards as |card|}}
+        <div class="fvtt-ct-card" data-card-id="{{card.id}}" data-zone="hand">
+          <div class="fvtt-ct-solo-card-face {{#if card.isRed}}is-red{{/if}}">
+            <span class="fvtt-ct-solo-corner">{{card.shortLabel}}</span>
+            <span class="fvtt-ct-solo-big-suit">{{card.symbol}}</span>
+          </div>
+          <div class="fvtt-ct-card-title">{{card.name}}</div>
+          <div class="fvtt-ct-card-actions">
+            <button type="button" data-action="playCardToTable" title="Revelar na Mesa">
+              <i class="fa-solid fa-arrow-up"></i> Mesa
+            </button>
+            <button type="button" data-action="returnToBottom" title="Devolver para o Fundo do Baralho">
+              <i class="fa-solid fa-arrow-turn-down"></i> Fundo
+            </button>
+            <button type="button" data-action="discardCard" title="Enviar para o Descarte">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
+        </div>
+      {{else}}
+        <p class="fvtt-ct-empty">Os testes de Atributo e Showdowns sacam direto do Baralho do Destino. Cartas sacadas manualmente aparecem aqui.</p>
+      {{/each}}
+    </div>
+  </footer>
+</div>

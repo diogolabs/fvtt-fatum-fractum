@@ -1,0 +1,1306 @@
+/* ========================================================================== */
+/*  FATUM FRACTUM (SRD) — NOIR OCULTO & MESA DA BANCA (FVTT v13 & v14)        */
+/*  Baseado na arquitetura visual de github.com/diogolabs/fvtt-card-table     */
+/* ========================================================================== */
+
+.fatum-fractum .window-content,
+.fvtt-card-table-app .window-content {
+  overflow-y: auto !important;
+  overflow-x: auto !important;
+  padding: 6px;
+  background: #0d0f12;
+  color: #e2e8f0;
+}
+
+/* ========================================================================== */
+/*  A MESA DA BANCA (HERANÇA FVTT-CARD-TABLE + TEMA NOIR OCULTO)              */
+/* ========================================================================== */
+
+.fvtt-card-table-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  height: auto;
+  gap: 10px;
+  padding: 8px;
+  color: #f0f0f0;
+  background: radial-gradient(circle at center, #1a1520 0%, #0b0d13 100%);
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  border-radius: 6px;
+}
+
+.fvtt-ct-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 10px;
+  background: rgba(0, 0, 0, 0.62);
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  border-radius: 6px;
+}
+
+.fatum-economy-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.fatum-econ-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: rgba(20, 22, 30, 0.9);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  font-size: 12px;
+}
+
+.fatum-econ-pill .pill-icon {
+  font-size: 18px;
+}
+
+.fatum-econ-pill .pill-details {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.fatum-econ-pill .pill-title {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #d4af37;
+  font-weight: 700;
+}
+
+.fatum-econ-pill .pill-gm-peek {
+  font-size: 10px;
+  color: #94a3b8;
+}
+
+.fatum-econ-pill .pill-gm-controls {
+  display: flex;
+  gap: 3px;
+}
+
+.chip-black-badge {
+  background: #18181b;
+  color: #e2e8f0;
+  border: 1px solid #94a3b8;
+  padding: 1px 6px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.chip-red-badge {
+  background: #7f1d1d;
+  color: #fecaca;
+  border: 1px solid #ef4444;
+  padding: 1px 6px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.fvtt-ct-modes,
+.fvtt-ct-mode-actions,
+.fvtt-ct-zone-buttons,
+.fvtt-ct-hand-controls {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.fvtt-ct-btn {
+  padding: 4px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 4px;
+  background: rgba(26, 30, 38, 0.9);
+  color: #f8fafc;
+  cursor: pointer;
+  font-size: 12px;
+  transition: all 0.15s ease;
+}
+
+.fvtt-ct-btn:hover,
+.fvtt-ct-btn.active,
+.fvtt-ct-btn.primary {
+  background: #c9983e;
+  color: #111;
+  border-color: #f3c86b;
+  font-weight: 600;
+}
+
+.fvtt-ct-btn.danger {
+  background: #7f1d1d;
+  border-color: #ef4444;
+  color: #fff;
+}
+
+.fvtt-ct-btn.danger:hover {
+  background: #b91c1c;
+}
+
+.fvtt-ct-btn.allin-btn {
+  background: linear-gradient(135deg, #d97706, #991b1b);
+  border-color: #fde047;
+  color: #fff;
+  font-weight: 700;
+}
+
+.fvtt-ct-btn.mini {
+  padding: 2px 7px;
+  font-size: 11px;
+}
+
+.fvtt-ct-main-grid {
+  display: grid;
+  grid-template-columns: 245px 1fr;
+  gap: 10px;
+  align-items: start;
+}
+
+.fvtt-ct-sidebar-zones {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fvtt-ct-zone-box {
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  border-radius: 6px;
+  padding: 8px;
+}
+
+.fvtt-ct-zone-box h4 {
+  margin: 0 0 6px 0;
+  font-size: 12px;
+  color: #f3c86b;
+}
+
+.fvtt-ct-player-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fvtt-ct-player-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 7px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 4px;
+  font-size: 11px;
+}
+
+.fvtt-ct-player-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fvtt-ct-player-bet {
+  font-size: 10px;
+  color: #93c5fd;
+}
+
+.fatum-stigma-inline {
+  font-size: 10px;
+  color: #cbd5e1;
+}
+
+.fatum-showdown-tag {
+  font-size: 9px;
+  padding: 2px 5px;
+  border-radius: 4px;
+  font-weight: 700;
+}
+
+.fatum-showdown-tag.ready {
+  background: rgba(21, 128, 61, 0.4);
+  color: #4ade80;
+  border: 1px solid #22c55e;
+}
+
+.fatum-showdown-tag.used {
+  background: rgba(127, 29, 29, 0.4);
+  color: #fca5a5;
+  border: 1px solid #ef4444;
+}
+
+.fvtt-ct-battlefield {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 2px solid rgba(212, 175, 55, 0.35);
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.fvtt-ct-zone-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.fvtt-ct-zone-header h3 {
+  margin: 0;
+  color: #f3c86b;
+}
+
+.fvtt-ct-dealer-board {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding: 10px;
+  background: rgba(0, 0, 0, 0.38);
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  border-radius: 8px;
+  flex-wrap: wrap;
+}
+
+.fvtt-ct-dealer-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 110px;
+}
+
+.fvtt-ct-slot-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #f3c86b;
+  text-transform: uppercase;
+}
+
+.fvtt-ct-slot-placeholder {
+  width: 104px;
+  height: 146px;
+  border: 2px dashed rgba(243, 200, 107, 0.35);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 6px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.45);
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.fvtt-ct-badge-gold {
+  background: #d4af37;
+  color: #111;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.fvtt-ct-card-grid,
+.fvtt-ct-hand-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 4px 0;
+}
+
+.fvtt-ct-card {
+  width: 104px;
+  background: rgba(18, 22, 28, 0.95);
+  border: 2px solid rgba(212, 175, 55, 0.3);
+  border-radius: 6px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fvtt-ct-card-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fvtt-ct-card-actions {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+
+.fvtt-ct-card-actions button {
+  padding: 2px 5px;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.fvtt-ct-solo-arena {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fvtt-ct-solo-result-banner {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: center;
+}
+
+.fvtt-ct-solo-result-banner.win {
+  background: rgba(21, 128, 61, 0.45);
+  border-color: #4ade80;
+}
+
+.fvtt-ct-solo-result-banner.lose {
+  background: rgba(127, 29, 29, 0.45);
+  border-color: #f87171;
+}
+
+.fvtt-ct-solo-result-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: #fde047;
+}
+
+.fvtt-ct-solo-result-desc {
+  font-size: 12px;
+  color: #f0f0f0;
+}
+
+.fvtt-ct-solo-result-hands {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  font-size: 12px;
+  color: #cbd5e1;
+  flex-wrap: wrap;
+}
+
+.fvtt-ct-solo-duel-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.fvtt-ct-solo-side-box {
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+.fvtt-ct-solo-side-box h4 {
+  margin: 0 0 6px 0;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.fvtt-ct-solo-card-face {
+  width: 100%;
+  height: 118px;
+  background: linear-gradient(145deg, #ffffff 0%, #e2e8f0 100%);
+  color: #111827;
+  border-radius: 5px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
+}
+
+.fvtt-ct-solo-card-face.is-red {
+  color: #dc2626;
+}
+
+.fvtt-ct-solo-corner {
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.fvtt-ct-solo-big-suit {
+  font-size: 46px;
+  line-height: 1;
+  text-align: center;
+  margin: auto 0;
+}
+
+.fvtt-ct-solo-card-back {
+  width: 100%;
+  height: 118px;
+  background: repeating-linear-gradient(
+    45deg,
+    #1e1b2e,
+    #1e1b2e 8px,
+    #0f0d18 8px,
+    #0f0d18 16px
+  );
+  border: 2px solid #d4af37;
+  border-radius: 5px;
+  color: #f3c86b;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 11px;
+  text-align: center;
+}
+
+.fvtt-ct-solo-card-back i {
+  font-size: 26px;
+}
+
+.fvtt-ct-hand-dock {
+  background: rgba(0, 0, 0, 0.55);
+  border-top: 2px solid rgba(212, 175, 55, 0.45);
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+
+.fvtt-ct-hand-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+/* ========================================================================== */
+/*  COMPONENTES ESPECÍFICOS DO SHOWDOWN CÓSMICO E ESTRELA DE AQUINO           */
+/* ========================================================================== */
+
+.fatum-showdown-convocation-box,
+.fatum-active-wish-bar,
+.fatum-flirt-stage-box {
+  background: rgba(15, 18, 25, 0.85);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.fatum-showdown-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.fatum-wish-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.fatum-wish-quote,
+.fatum-flirt-quote {
+  margin: 6px 0;
+  padding: 6px 10px;
+  background: rgba(0, 0, 0, 0.45);
+  border-left: 3px solid #d4af37;
+  font-style: italic;
+  color: #fde68a;
+}
+
+.fatum-drawn-chips-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+
+.fatum-chip-token {
+  padding: 2px 10px;
+  border-radius: 14px;
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.fatum-chip-token.black {
+  background: #18181b;
+  border: 1px solid #e2e8f0;
+  color: #f8fafc;
+}
+
+.fatum-chip-token.red {
+  background: #7f1d1d;
+  border: 1px solid #f87171;
+  color: #fecaca;
+}
+
+.fatum-dialogue-bubble {
+  padding: 6px 10px;
+  border-radius: 6px;
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+
+.fatum-dialogue-bubble.banca {
+  background: rgba(127, 29, 29, 0.35);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+}
+
+.fatum-dialogue-bubble.player {
+  background: rgba(30, 58, 138, 0.35);
+  border: 1px solid rgba(96, 165, 250, 0.45);
+}
+
+.fatum-flirt-controls,
+.fatum-counter-flirt-row,
+.fatum-decision-buttons {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.fatum-flirt-controls input,
+.fatum-counter-flirt-row input {
+  flex: 1;
+  min-width: 220px;
+}
+
+.fatum-star-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 10px;
+}
+
+.fatum-star-axis-card {
+  background: rgba(15, 18, 26, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.fatum-star-axis-card.is-marked {
+  border-color: #d4af37;
+  box-shadow: 0 0 10px rgba(212, 175, 55, 0.28);
+}
+
+.star-axis-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: #f3c86b;
+  margin-bottom: 8px;
+}
+
+.star-axis-poles {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 6px;
+  align-items: center;
+}
+
+.star-pole {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: rgba(0, 0, 0, 0.35);
+  padding: 6px;
+  border-radius: 6px;
+  font-size: 11px;
+}
+
+/* ========================================================================== */
+/*  FICHA DE PERSONAGEM (ARCANO & NPC)                                        */
+/* ========================================================================== */
+
+.fatum-sheet-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 8px;
+  color: #e2e8f0;
+  background: radial-gradient(circle at top, #181822 0%, #0b0c10 100%);
+  min-height: 100%;
+}
+
+.fatum-sheet-header {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 12px;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.fatum-portrait-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+}
+
+.fatum-portrait {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 2px solid #d4af37;
+  cursor: pointer;
+}
+
+.fatum-item-img {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid #d4af37;
+}
+
+.fatum-header-main {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fatum-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.fatum-actor-name {
+  font-size: 20px !important;
+  font-weight: 800 !important;
+  background: rgba(0, 0, 0, 0.4) !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(212, 175, 55, 0.4) !important;
+  border-radius: 4px !important;
+  padding: 4px 10px !important;
+  flex: 1;
+}
+
+.fatum-epiphany-badge {
+  background: linear-gradient(135deg, #312e81, #581c87);
+  border: 1px solid #c084fc;
+  color: #f3e8ff;
+  padding: 4px 10px;
+  border-radius: 14px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.fatum-concept-box {
+  background: rgba(15, 18, 25, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
+  padding: 8px;
+}
+
+.fatum-concept-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.fatum-concept-grid label {
+  display: block;
+  font-size: 10px;
+  color: #d4af37;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+
+.fatum-concept-grid input,
+.fatum-input,
+.fatum-select-compact,
+.fatum-input-compact,
+.fatum-textarea {
+  width: 100%;
+  background: rgba(0, 0, 0, 0.55) !important;
+  color: #f1f5f9 !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  border-radius: 4px !important;
+  padding: 4px 8px !important;
+  font-size: 12px !important;
+}
+
+.fatum-concept-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.fatum-bag-inline-indicator {
+  margin-left: auto;
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+.fatum-header-status-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: rgba(0, 0, 0, 0.42);
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+
+.fatum-stigma-slots {
+  display: flex;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.fatum-stigma-pip {
+  font-size: 13px;
+}
+
+.fatum-dominance-tag {
+  font-size: 11px;
+  padding: 1px 8px;
+  border-radius: 10px;
+  margin-left: 6px;
+}
+
+.fatum-dominance-tag.order {
+  background: #1e293b;
+  color: #e2e8f0;
+  border: 1px solid #94a3b8;
+}
+
+.fatum-dominance-tag.entropy {
+  background: #7f1d1d;
+  color: #fecaca;
+  border: 1px solid #f87171;
+}
+
+.fatum-dominance-tag.crossfire {
+  background: linear-gradient(90deg, #1e293b, #7f1d1d);
+  color: #fde047;
+  border: 1px solid #facc15;
+}
+
+.fatum-sheet-tabs {
+  display: flex;
+  gap: 6px;
+  border-bottom: 2px solid rgba(212, 175, 55, 0.35);
+  padding-bottom: 6px;
+  flex-wrap: wrap;
+}
+
+.fatum-tab-btn {
+  flex: 1;
+  padding: 6px 10px;
+  background: rgba(20, 24, 32, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 6px;
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fatum-tab-btn.active,
+.fatum-tab-btn:hover {
+  background: #c9983e;
+  color: #111;
+  border-color: #fde047;
+  font-weight: 700;
+}
+
+.fatum-sheet-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fatum-section-block {
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.fatum-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  padding-bottom: 6px;
+}
+
+.fatum-section-header h3 {
+  margin: 0;
+  font-size: 14px;
+  color: #f3c86b;
+}
+
+.fatum-attributes-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.fatum-attr-card {
+  background: rgba(18, 22, 30, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fatum-attr-card.is-red-suit {
+  border-color: rgba(239, 68, 68, 0.45);
+}
+
+.fatum-attr-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.fatum-attr-roll-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+  padding: 0;
+  flex: 1;
+}
+
+.fatum-attr-roll-btn:hover strong {
+  color: #fde047;
+  text-decoration: underline;
+}
+
+.attr-suit-symbol {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.fatum-attr-card.is-red-suit .attr-suit-symbol {
+  color: #ef4444;
+}
+
+.attr-titles {
+  display: flex;
+  flex-direction: column;
+}
+
+.attr-titles small {
+  font-size: 10px;
+  color: #94a3b8;
+}
+
+.fatum-attr-score-input {
+  width: 52px !important;
+  height: 36px !important;
+  font-size: 18px !important;
+  font-weight: 800 !important;
+  text-align: center !important;
+  background: rgba(0, 0, 0, 0.65) !important;
+  color: #fde047 !important;
+  border: 1px solid #d4af37 !important;
+  border-radius: 6px !important;
+}
+
+.fatum-attr-scale-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: #cbd5e1;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 4px;
+}
+
+.scale-badge {
+  background: rgba(212, 175, 55, 0.2);
+  color: #fde047;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-weight: 700;
+}
+
+/* TABELA DE ESPECIALIZAÇÕES (O FUNIL) */
+.fatum-spec-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.fatum-spec-table th {
+  text-align: left;
+  padding: 6px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #d4af37;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.fatum-spec-table td {
+  padding: 5px 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.fatum-spec-table tr.is-trained {
+  background: rgba(212, 175, 55, 0.08);
+}
+
+.fatum-spec-roll-link {
+  background: transparent;
+  border: none;
+  color: #f8fafc;
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
+}
+
+.fatum-spec-roll-link:hover {
+  color: #fde047;
+}
+
+.fatum-table-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.fatum-icon-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  color: #e2e8f0;
+  padding: 3px 6px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.fatum-icon-btn:hover {
+  background: #c9983e;
+  color: #111;
+}
+
+/* EPIFANIA & ESTRELA NA FICHA */
+.fatum-tarot-trio {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.fatum-tarot-choice-card {
+  background: rgba(20, 18, 34, 0.9);
+  border: 1px solid rgba(192, 132, 252, 0.4);
+  border-radius: 6px;
+  padding: 8px;
+}
+
+.fatum-tarot-choice-card.selected {
+  border-color: #fde047;
+  box-shadow: 0 0 8px rgba(250, 204, 21, 0.4);
+}
+
+.fatum-gifts-grid,
+.fatum-form-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.fatum-gift-box {
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
+  padding: 8px;
+}
+
+.fatum-gift-box h4 {
+  margin: 0 0 4px 0;
+  font-size: 12px;
+  color: #f3c86b;
+}
+
+.fatum-inversions-preview {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+}
+
+.inversion-hint.angelic {
+  color: #cbd5e1;
+}
+
+.inversion-hint.demonic {
+  color: #fca5a5;
+}
+
+.fatum-morality-box {
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 6px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fatum-morality-buttons {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.fatum-star-mini-tracker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.fatum-star-pill {
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  font-size: 11px;
+}
+
+.fatum-star-pill.marked {
+  border-color: #d4af37;
+  background: rgba(212, 175, 55, 0.2);
+  color: #fde047;
+}
+
+/* ========================================================================== */
+/*  CARDS DE CHAT DE FATUM FRACTUM                                            */
+/* ========================================================================== */
+
+.fatum-chat-card {
+  background: #11131a;
+  color: #f1f5f9;
+  border: 1px solid #d4af37;
+  border-radius: 6px;
+  overflow: hidden;
+  font-size: 12px;
+}
+
+.fatum-chat-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: rgba(212, 175, 55, 0.18);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+  color: #fde047;
+}
+
+.fatum-suit-badge {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.fatum-suit-badge.is-red {
+  color: #ef4444;
+}
+
+.fatum-chat-body {
+  padding: 8px 10px;
+}
+
+.fatum-cards-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.fatum-mini-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 64px;
+  background: #f8fafc;
+  color: #0f172a;
+  border: 2px solid #94a3b8;
+  border-radius: 5px;
+  padding: 3px;
+}
+
+.fatum-mini-card.is-red {
+  color: #dc2626;
+}
+
+.fatum-mini-card.is-hit {
+  border-color: #22c55e;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.65);
+}
+
+.fatum-mini-card.is-crit-fail {
+  border-color: #ef4444;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.85);
+}
+
+.fatum-mini-rank {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.fatum-mini-tag {
+  font-size: 9px;
+  color: #475569;
+}
+
+.fatum-math-row {
+  display: flex;
+  justify-content: space-between;
+  background: rgba(0, 0, 0, 0.45);
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  margin-bottom: 6px;
+}
+
+.fatum-outcome-banner {
+  padding: 6px 8px;
+  border-radius: 5px;
+  text-align: center;
+  margin: 6px 0;
+}
+
+.fatum-outcome-banner.success {
+  background: rgba(21, 128, 61, 0.4);
+  border: 1px solid #4ade80;
+}
+
+.fatum-outcome-banner.fail {
+  background: rgba(71, 85, 105, 0.4);
+  border: 1px solid #94a3b8;
+}
+
+.fatum-outcome-banner.crit-fail,
+.fatum-crit-dilemma-box {
+  background: rgba(127, 29, 29, 0.5);
+  border: 1px solid #f87171;
+  padding: 8px;
+  border-radius: 6px;
+}
+
+.fatum-chat-actions-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.fatum-chat-btn {
+  width: 100%;
+  padding: 5px 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: #1e293b;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fatum-chat-btn.gold,
+.fatum-chat-btn.carteirada {
+  background: #c9983e;
+  color: #111;
+  border-color: #fde047;
+}
+
+.fatum-chat-btn.danger {
+  background: #7f1d1d;
+  border-color: #ef4444;
+}
+
+.fatum-deck-footer {
+  margin-top: 6px;
+  font-size: 10px;
+  color: #94a3b8;
+  text-align: right;
+}
+
+.fatum-test-dialog-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+}
+
+.fatum-dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+  padding-bottom: 6px;
+}
+
+.fatum-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fatum-form-group label {
+  font-size: 11px;
+  color: #f3c86b;
+  font-weight: 600;
+}
+
+.fatum-inline-controls,
+.fatum-sidebar-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}

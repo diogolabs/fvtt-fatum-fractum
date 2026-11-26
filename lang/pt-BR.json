@@ -1,0 +1,45 @@
+{
+  "TYPES": {
+    "Actor": {
+      "arcano": "Arcano (Personagem Jogador)",
+      "npc": "NPC / Entidade da Banca"
+    },
+    "Item": {
+      "specialization": "Especialização (O Funil)",
+      "epiphany": "Epifania (Arcano Maior)",
+      "equipment": "Equipamento / Relíquia",
+      "stigma": "Estigma"
+    }
+  },
+  "FATUM": {
+    "Sheet": {
+      "Actor": "Ficha de Fatum Fractum",
+      "Item": "Item de Fatum Fractum"
+    },
+    "BancaApp": {
+      "Title": "A Mesa da Banca — Showdown Cósmico, Saco do Livre-Arbítrio & Baralho do Destino"
+    },
+    "TestDialog": {
+      "Title": "Saque do Destino — Resolução de Teste"
+    },
+    "Keybindings": {
+      "OpenBancaTable": "Abrir A Mesa da Banca (Showdown Cósmico & Livre-Arbítrio)"
+    },
+    "Attributes": {
+      "Physical": "Físico",
+      "Social": "Social",
+      "Mental": "Mental",
+      "Spiritual": "Espiritual"
+    },
+    "Settings": {
+      "TotalBagPoolSize": {
+        "Name": "Tamanho Total do Pool de Fichas (Ordem + Entropia)",
+        "Hint": "Quantidade total de fichas Pretas e Vermelhas embaralhadas antes do Arauto sortear às cegas o Saco do Livre-Arbítrio."
+      },
+      "AutoBootstrapDeck": {
+        "Name": "Criar Baralho do Destino (52 Cartas) Automaticamente",
+        "Hint": "Inicializa automaticamente o Baralho de 52 Cartas, a Mesa da Banca e o Descarte ao abrir o mundo."
+      }
+    }
+  }
+}
