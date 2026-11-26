@@ -964,7 +964,159 @@
   font-weight: 700;
 }
 
-/* TABELA DE ESPECIALIZAÇÕES (O FUNIL) */
+/* GRADE DE 3 COLUNAS DE ESPECIALIZAÇÕES (O FUNIL + FOCOS DIVERSOS) */
+.fatum-spec-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+
+@media (max-width: 720px) {
+  .fatum-spec-grid-3 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.fatum-spec-card {
+  background: rgba(15, 18, 25, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 7px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color 0.15s ease;
+}
+
+.fatum-spec-card.is-trained {
+  border-color: rgba(212, 175, 55, 0.6);
+  background: rgba(24, 24, 34, 0.95);
+}
+
+.fatum-spec-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 5px;
+}
+
+.fatum-spec-header-controls {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.fatum-trained-toggle {
+  padding: 2px 6px;
+  font-size: 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(0, 0, 0, 0.45);
+  color: #94a3b8;
+  cursor: pointer;
+}
+
+.fatum-trained-toggle.active {
+  background: rgba(212, 175, 55, 0.25);
+  border-color: #d4af37;
+  color: #fde047;
+  font-weight: 700;
+}
+
+.fatum-spec-focus-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fatum-spec-focus-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 4px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.4);
+  border-left: 3px solid #38bdf8;
+}
+
+.fatum-spec-focus-row.tier-master {
+  border-left-color: #facc15;
+  background: rgba(212, 175, 55, 0.1);
+}
+
+.fatum-focus-roll-btn {
+  background: transparent;
+  border: none;
+  padding: 0 3px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.fatum-focus-tier-select {
+  width: 72px !important;
+  font-size: 10px !important;
+  padding: 2px 3px !important;
+  height: 22px !important;
+  background: rgba(0, 0, 0, 0.65) !important;
+  color: #fde047 !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  border-radius: 3px !important;
+}
+
+.fatum-focus-name-input {
+  flex: 1;
+  min-width: 0;
+  height: 22px !important;
+  font-size: 11px !important;
+  padding: 2px 5px !important;
+  background: rgba(0, 0, 0, 0.5) !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 3px !important;
+}
+
+.fatum-focus-del-btn {
+  background: transparent;
+  border: none;
+  color: #f87171;
+  cursor: pointer;
+  padding: 0 4px;
+  font-size: 11px;
+}
+
+.fatum-spec-card-footer {
+  display: flex;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.fatum-add-focus-btn {
+  flex: 1;
+  padding: 2px 4px;
+  font-size: 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  border: 1px dashed rgba(255, 255, 255, 0.25);
+  background: rgba(0, 0, 0, 0.35);
+  color: #cbd5e1;
+}
+
+.fatum-add-focus-btn.specialist:hover {
+  border-color: #38bdf8;
+  color: #bae6fd;
+  background: rgba(14, 116, 144, 0.25);
+}
+
+.fatum-add-focus-btn.master:hover {
+  border-color: #facc15;
+  color: #fef08a;
+  background: rgba(161, 98, 7, 0.25);
+}
+
+/* TABELA DE EQUIPAMENTOS */
 .fatum-spec-table {
   width: 100%;
   border-collapse: collapse;

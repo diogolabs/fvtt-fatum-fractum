@@ -3,30 +3,54 @@ import { FATUM_CONFIG } from "../config.mjs";
 const fields = foundry.data.fields;
 
 /**
- * Especialização (O Funil: 0 Ignorante, 1 Treinado [+1], 2 Especialista [+2], 3 Mestre [+3])
+ * Especialização (O Funil: 0 Ignorante, 1 Treinado [+1], e lista dinâmica de Focos de Especialista [+2] e Mestre [+3])
+ * Pode ser utilizada com qualquer Naipe (Atributo).
  */
 export class FatumSpecializationData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     return {
       areaKey: new fields.StringField({ initial: "luta" }),
-      defaultAttribute: new fields.StringField({
-        initial: "physical",
-        choices: ["physical", "social", "mental", "spiritual"]
-      }),
-      rank: new fields.NumberField({ required: true, integer: true, initial: 1, min: 0, max: 3 }),
-      specialistFocus: new fields.StringField({ initial: "" }),
-      masterFocus: new fields.StringField({ initial: "" }),
+      trained: new fields.BooleanField({ initial: false }),
+      rank: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: 3 }),
+      focuses: new fields.ArrayField(
+        new fields.SchemaField({
+          id: new fields.StringField({ required: true, initial: () => foundry.utils.randomID(8) }),
+          name: new fields.StringField({ initial: "" }),
+          tier: new fields.StringField({
+            initial: "specialist",
+            choices: ["specialist", "master"]
+          })
+        }),
+        { initial: [] }
+      ),
       description: new fields.HTMLField({ initial: "" })
     };
   }
 
   prepareDerivedData() {
-    const rankCfg = FATUM_CONFIG.specializationRanks[this.rank] ?? FATUM_CONFIG.specializationRanks[0];
-    this.rankLabel = rankCfg.label;
-    this.autoSuccesses = rankCfg.bonus;
-    const attrCfg = FATUM_CONFIG.attributes[this.defaultAttribute] ?? FATUM_CONFIG.attributes.physical;
-    this.attributeLabel = attrCfg.suitLabel;
-    this.suitSymbol = attrCfg.symbol;
+    const isTrained = Boolean(this.trained || this.rank >= 1);
+    const focusesList = Array.isArray(this.focuses) ? this.focuses : [];
+    const hasSpecialist = focusesList.some((f) => f.tier === "specialist");
+    const hasMaster = focusesList.some((f) => f.tier === "master");
+
+    // Pontos gastos neste grupo de especialização (Custo 1 para 1: Treinado = 1, cada foco adquirido = +1 ponto)
+    this.pointsSpent = (isTrained ? 1 : 0) + focusesList.length;
+
+    // Maior grau disponível nesta especialização
+    if (hasMaster) {
+      this.highestBonus = 3;
+      this.rankLabel = FATUM_CONFIG.specializationRanks[3].label;
+    } else if (hasSpecialist) {
+      this.highestBonus = 2;
+      this.rankLabel = FATUM_CONFIG.specializationRanks[2].label;
+    } else if (isTrained) {
+      this.highestBonus = 1;
+      this.rankLabel = FATUM_CONFIG.specializationRanks[1].label;
+    } else {
+      this.highestBonus = 0;
+      this.rankLabel = FATUM_CONFIG.specializationRanks[0].label;
+    }
+    this.autoSuccesses = this.highestBonus;
   }
 }
 
@@ -59,10 +83,6 @@ export class FatumEquipmentData extends foundry.abstract.TypeDataModel {
       }),
       quantity: new fields.NumberField({ required: true, integer: true, initial: 1, min: 0 }),
       equipped: new fields.BooleanField({ initial: true }),
-      associatedAttribute: new fields.StringField({
-        initial: "physical",
-        choices: ["physical", "social", "mental", "spiritual"]
-      }),
       damageOrEffect: new fields.StringField({ initial: "" }),
       description: new fields.HTMLField({ initial: "" })
     };

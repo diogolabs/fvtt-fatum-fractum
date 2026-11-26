@@ -12,8 +12,8 @@ export class FatumActorSheet extends api.HandlebarsApplicationMixin(sheets.Actor
   static DEFAULT_OPTIONS = {
     classes: ["fatum-fractum", "sheet", "actor"],
     position: {
-      width: 860,
-      height: 780
+      width: 900,
+      height: 800
     },
     window: {
       resizable: true
@@ -27,6 +27,10 @@ export class FatumActorSheet extends api.HandlebarsApplicationMixin(sheets.Actor
       openBancaTable: FatumActorSheet.#onOpenBancaTable,
       testAttribute: FatumActorSheet.#onTestAttribute,
       testSpecialization: FatumActorSheet.#onTestSpecialization,
+      testFocus: FatumActorSheet.#onTestFocus,
+      toggleSpecTrained: FatumActorSheet.#onToggleSpecTrained,
+      addSpecFocus: FatumActorSheet.#onAddSpecFocus,
+      deleteSpecFocus: FatumActorSheet.#onDeleteSpecFocus,
       seedSpecializations: FatumActorSheet.#onSeedSpecializations,
       createItem: FatumActorSheet.#onCreateItem,
       editItem: FatumActorSheet.#onEditItem,
@@ -70,12 +74,12 @@ export class FatumActorSheet extends api.HandlebarsApplicationMixin(sheets.Actor
   _onRender(context, options) {
     super._onRender(context, options);
 
-    // Edição inline de nível de Especialização (0-3) e focos diretamente na tabela da ficha
+    // Edição inline de campos de itens incorporados
     this.element.querySelectorAll("[data-item-field]").forEach((el) => {
       el.addEventListener("change", async (ev) => {
         ev.stopPropagation();
-        const row = ev.currentTarget.closest("[data-item-id]");
-        const item = this.actor.items.get(row?.dataset?.itemId);
+        const card = ev.currentTarget.closest("[data-item-id]");
+        const item = this.actor.items.get(card?.dataset?.itemId);
         if (!item) return;
         const field = ev.currentTarget.dataset.itemField;
         const value =
@@ -85,6 +89,27 @@ export class FatumActorSheet extends api.HandlebarsApplicationMixin(sheets.Actor
               ? Number(ev.currentTarget.value) || 0
               : ev.currentTarget.value;
         await item.update({ [field]: value });
+      });
+    });
+
+    // Edição inline de nome ou grau (Especialista +2 / Mestre +3) de cada Foco dentro da Especialização
+    this.element.querySelectorAll("[data-focus-field]").forEach((el) => {
+      el.addEventListener("change", async (ev) => {
+        ev.stopPropagation();
+        const card = ev.currentTarget.closest("[data-item-id]");
+        const focusRow = ev.currentTarget.closest("[data-focus-id]");
+        const item = this.actor.items.get(card?.dataset?.itemId);
+        const focusId = focusRow?.dataset?.focusId;
+        if (!item || !focusId) return;
+
+        const field = ev.currentTarget.dataset.focusField;
+        const val = ev.currentTarget.value;
+        const currentFocuses = foundry.utils.deepClone(item.system.focuses ?? []);
+        const targetFocus = currentFocuses.find((f) => f.id === focusId);
+        if (!targetFocus) return;
+
+        targetFocus[field] = val;
+        await item.update({ "system.focuses": currentFocuses });
       });
     });
 
@@ -107,9 +132,25 @@ export class FatumActorSheet extends api.HandlebarsApplicationMixin(sheets.Actor
     const stigmaItems = [];
 
     for (const item of actor.items) {
-      if (item.type === "specialization") specializations.push(item);
-      else if (item.type === "equipment") equipments.push(item);
-      else if (item.type === "stigma") stigmaItems.push(item);
+      if (item.type === "specialization") {
+        const isTrained = Boolean(item.system.trained || item.system.rank >= 1);
+        const focuses = (item.system.focuses ?? []).map((f) => ({
+          ...f,
+          isMaster: f.tier === "master",
+          bonusLabel: f.tier === "master" ? "+3 Mestre" : "+2 Especialista"
+        }));
+        specializations.push({
+          id: item.id,
+          name: item.name,
+          isTrained,
+          focuses,
+          hasFocuses: focuses.length > 0
+        });
+      } else if (item.type === "equipment") {
+        equipments.push(item);
+      } else if (item.type === "stigma") {
+        stigmaItems.push(item);
+      }
     }
 
     specializations.sort((a, b) => a.name.localeCompare(b.name));
@@ -127,7 +168,6 @@ export class FatumActorSheet extends api.HandlebarsApplicationMixin(sheets.Actor
       };
     });
 
-    // Eixos da Estrela de Sete Pontas
     const starAxes = FATUM_CONFIG.aquinasStar.map((ax) => ({
       ...ax,
       marked: Boolean(econ.starPoints?.[ax.key] || actor.system.morality?.starPoints?.[ax.key]),
@@ -135,13 +175,11 @@ export class FatumActorSheet extends api.HandlebarsApplicationMixin(sheets.Actor
       isMyVirtue: Number(actor.system.morality?.virtueAxis) === ax.index
     }));
 
-    // Opções sorteadas de Epifania (Passo 5)
     const drawnChoicesKeys = actor.system.epiphany?.drawnChoices ?? [];
     const drawnEpiphanyChoices = drawnChoicesKeys
       .map((k) => FATUM_CONFIG.epiphanies.find((e) => e.key === k))
       .filter(Boolean);
 
-    // Barra visual de 10 Estigmas
     const stigmaSlots = [];
     const blackCount = Number(actor.system.stigmas?.black) || 0;
     const redCount = Number(actor.system.stigmas?.red) || 0;
@@ -227,13 +265,61 @@ export class FatumActorSheet extends api.HandlebarsApplicationMixin(sheets.Actor
 
   static #onTestSpecialization(event, target) {
     const itemId = target.closest("[data-item-id]")?.dataset?.itemId;
-    const item = this.actor.items.get(itemId);
-    const attributeKey = item?.system?.defaultAttribute || "physical";
     new FatumTestDialog({
       actor: this.actor,
-      attributeKey,
-      specializationId: itemId
+      attributeKey: "physical",
+      specializationId: itemId,
+      focusId: null
     }).render({ force: true });
+  }
+
+  static #onTestFocus(event, target) {
+    const itemId = target.closest("[data-item-id]")?.dataset?.itemId;
+    const focusId = target.closest("[data-focus-id]")?.dataset?.focusId;
+    new FatumTestDialog({
+      actor: this.actor,
+      attributeKey: "physical",
+      specializationId: itemId,
+      focusId
+    }).render({ force: true });
+  }
+
+  static async #onToggleSpecTrained(event, target) {
+    const itemId = target.closest("[data-item-id]")?.dataset?.itemId;
+    const item = this.actor.items.get(itemId);
+    if (!item) return;
+    const current = Boolean(item.system.trained || item.system.rank >= 1);
+    await item.update({
+      "system.trained": !current,
+      "system.rank": !current ? 1 : 0
+    });
+  }
+
+  static async #onAddSpecFocus(event, target) {
+    const itemId = target.closest("[data-item-id]")?.dataset?.itemId;
+    const item = this.actor.items.get(itemId);
+    if (!item) return;
+    const tier = target.dataset.tier || "specialist";
+    const currentFocuses = foundry.utils.deepClone(item.system.focuses ?? []);
+    currentFocuses.push({
+      id: foundry.utils.randomID(8),
+      name: "",
+      tier
+    });
+    await item.update({
+      "system.trained": true,
+      "system.rank": Math.max(1, item.system.rank || 1),
+      "system.focuses": currentFocuses
+    });
+  }
+
+  static async #onDeleteSpecFocus(event, target) {
+    const itemId = target.closest("[data-item-id]")?.dataset?.itemId;
+    const focusId = target.closest("[data-focus-id]")?.dataset?.focusId;
+    const item = this.actor.items.get(itemId);
+    if (!item || !focusId) return;
+    const nextFocuses = (item.system.focuses ?? []).filter((f) => f.id !== focusId);
+    await item.update({ "system.focuses": nextFocuses });
   }
 
   static async #onSeedSpecializations() {

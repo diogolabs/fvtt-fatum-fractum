@@ -127,77 +127,86 @@
         </div>
       </div>
 
-      <!-- PASSO 2: ESPECIALIZAÇÕES (O FUNIL: 0 A +3 SUCESSOS AUTOMÁTICOS) -->
+      <!-- PASSO 2: ESPECIALIZAÇÕES (O FUNIL EM 3 COLUNAS COM FOCOS DIVERSOS DE ESPECIALISTA E MESTRE) -->
       <div class="fatum-section-block">
         <div class="fatum-section-header">
-          <h3>Passo 2: Especializações — O Funil (+Sucessos Automáticos)</h3>
+          <div>
+            <h3>Passo 2: Especializações — O Funil (+Sucessos Automáticos)</h3>
+            <small class="fatum-hint-text">Todas as Especializações podem ser usadas com qualquer Naipe. Adicione quantos Focos de Especialista (+2) ou Mestre (+3) desejar abaixo de cada área.</small>
+          </div>
           <div class="fatum-section-actions">
             <span class="fatum-creation-counter">Pontos Gastos: <strong>{{system.specializationPointsSpent}} / 4 iniciais</strong></span>
             <button type="button" class="fvtt-ct-btn mini" data-action="seedSpecializations" title="Popula as 12 Especializações da tabela oficial do SRD">
               📋 Carregar 12 do SRD
             </button>
             <button type="button" class="fvtt-ct-btn primary mini" data-action="createItem" data-type="specialization">
-              + Nova Especialização
+              + Nova Área
             </button>
           </div>
         </div>
 
-        <table class="fatum-spec-table">
-          <thead>
-            <tr>
-              <th>Área Base (Treinado +1)</th>
-              <th>Atributo Padrão</th>
-              <th>Grau (Sucessos Auto)</th>
-              <th>Foco Especialista (+2)</th>
-              <th>Foco Mestre (+3)</th>
-              <th>Ações</th>
-            </tr>
-          </thead>
-          <tbody>
-            {{#each specializations as |sp|}}
-              <tr data-item-id="{{sp.id}}" class="{{#if (gt sp.system.rank 0)}}is-trained{{/if}}">
-                <td>
-                  <button type="button" class="fatum-spec-roll-link" data-action="testSpecialization" title="Fazer Teste com {{sp.name}} (+{{sp.system.rank}} Sucessos Automáticos)">
-                    🃏 <strong>{{sp.name}}</strong>
+        <div class="fatum-spec-grid-3">
+          {{#each specializations as |sp|}}
+            <div class="fatum-spec-card {{#if sp.isTrained}}is-trained{{/if}}" data-item-id="{{sp.id}}">
+              <div class="fatum-spec-card-header">
+                <button type="button" class="fatum-spec-roll-link" data-action="testSpecialization" title="Testar {{sp.name}} com qualquer Naipe ({{#if sp.isTrained}}+1 Sucesso Automático{{else}}+0 Ignorante{{/if}})">
+                  🃏 <strong>{{sp.name}}</strong>
+                </button>
+                <div class="fatum-spec-header-controls">
+                  <button
+                    type="button"
+                    class="fatum-trained-toggle {{#if sp.isTrained}}active{{/if}}"
+                    data-action="toggleSpecTrained"
+                    title="Alternar entre 0 - Ignorante (+0) e 1 - Treinado (+1 Sucesso Automático)"
+                  >
+                    {{#if sp.isTrained}}✓ Treinado (+1){{else}}Ignorante (+0){{/if}}
                   </button>
-                </td>
-                <td>
-                  <select data-item-field="system.defaultAttribute" class="fatum-select-compact">
-                    <option value="physical" {{#if (eq sp.system.defaultAttribute "physical")}}selected{{/if}}>♣️ Físico</option>
-                    <option value="social" {{#if (eq sp.system.defaultAttribute "social")}}selected{{/if}}>♥️ Social</option>
-                    <option value="mental" {{#if (eq sp.system.defaultAttribute "mental")}}selected{{/if}}>♦️ Mental</option>
-                    <option value="spiritual" {{#if (eq sp.system.defaultAttribute "spiritual")}}selected{{/if}}>♠️ Espiritual</option>
-                  </select>
-                </td>
-                <td>
-                  <select data-item-field="system.rank" data-dtype="Number" class="fatum-select-compact rank-{{sp.system.rank}}">
-                    <option value="0" {{#if (eq sp.system.rank 0)}}selected{{/if}}>0 - Ignorante (+0)</option>
-                    <option value="1" {{#if (eq sp.system.rank 1)}}selected{{/if}}>1 - Treinado (+1)</option>
-                    <option value="2" {{#if (eq sp.system.rank 2)}}selected{{/if}}>2 - Especialista (+2)</option>
-                    <option value="3" {{#if (eq sp.system.rank 3)}}selected{{/if}}>3 - Mestre (+3)</option>
-                  </select>
-                </td>
-                <td>
-                  <input type="text" data-item-field="system.specialistFocus" value="{{sp.system.specialistFocus}}" placeholder="Ex.: Armas Brancas..." class="fatum-input-compact" />
-                </td>
-                <td>
-                  <input type="text" data-item-field="system.masterFocus" value="{{sp.system.masterFocus}}" placeholder="Ex.: Esgrima Urbana..." class="fatum-input-compact" />
-                </td>
-                <td class="fatum-table-actions">
-                  <button type="button" class="fatum-icon-btn" data-action="testSpecialization" title="Testar"><i class="fa-solid fa-club"></i></button>
-                  <button type="button" class="fatum-icon-btn" data-action="editItem" title="Editar"><i class="fa-solid fa-pen"></i></button>
-                  <button type="button" class="fatum-icon-btn" data-action="deleteItem" title="Excluir"><i class="fa-solid fa-trash"></i></button>
-                </td>
-              </tr>
-            {{else}}
-              <tr>
-                <td colspan="6" class="fvtt-ct-empty">
-                  Clique em <strong>"Carregar 12 do SRD"</strong> acima para adicionar todas as 12 Especializações oficiais (Animais, Artes, Atletismo, Conhecimento, Luta, Medicina, Percepção, Persuasão, Pontaria, Sobrevivência, Tecnologia e Veículos).
-                </td>
-              </tr>
-            {{/each}}
-          </tbody>
-        </table>
+                  <button type="button" class="fatum-icon-btn mini" data-action="editItem" title="Ver exemplos do SRD / Editar"><i class="fa-solid fa-circle-info"></i></button>
+                  <button type="button" class="fatum-icon-btn mini" data-action="deleteItem" title="Excluir Área"><i class="fa-solid fa-trash"></i></button>
+                </div>
+              </div>
+
+              <!-- LISTA DE FOCOS DE ESPECIALISTA (+2) E MESTRE (+3) DESTA ESPECIALIZAÇÃO -->
+              <div class="fatum-spec-focus-list">
+                {{#each sp.focuses as |foc|}}
+                  <div class="fatum-spec-focus-row {{#if foc.isMaster}}tier-master{{else}}tier-specialist{{/if}}" data-focus-id="{{foc.id}}">
+                    <button type="button" class="fatum-focus-roll-btn" data-action="testFocus" title="Testar com este Foco ({{foc.bonusLabel}})">
+                      🎲
+                    </button>
+                    <select data-focus-field="tier" class="fatum-focus-tier-select">
+                      <option value="specialist" {{#unless foc.isMaster}}selected{{/unless}}>+2 Esp.</option>
+                      <option value="master" {{#if foc.isMaster}}selected{{/if}}>+3 Mestre</option>
+                    </select>
+                    <input
+                      type="text"
+                      data-focus-field="name"
+                      value="{{foc.name}}"
+                      placeholder="{{#if foc.isMaster}}Foco Mestre (+3)...{{else}}Foco Especialista (+2)...{{/if}}"
+                      class="fatum-focus-name-input"
+                    />
+                    <button type="button" class="fatum-focus-del-btn" data-action="deleteSpecFocus" title="Remover Foco">
+                      <i class="fa-solid fa-xmark"></i>
+                    </button>
+                  </div>
+                {{/each}}
+              </div>
+
+              <!-- BOTÕES PARA ADICIONAR NOVOS FOCOS (ESPECIALISTA +2 OU MESTRE +3) -->
+              <div class="fatum-spec-card-footer">
+                <button type="button" class="fatum-add-focus-btn specialist" data-action="addSpecFocus" data-tier="specialist" title="Adicionar um novo Foco de Especialista (+2 Sucessos Automáticos)">
+                  + Especialista (+2)
+                </button>
+                <button type="button" class="fatum-add-focus-btn master" data-action="addSpecFocus" data-tier="master" title="Adicionar um novo Foco de Mestre (+3 Sucessos Automáticos)">
+                  + Mestre (+3)
+                </button>
+              </div>
+            </div>
+          {{else}}
+            <div class="fvtt-ct-empty" style="grid-column: 1 / -1;">
+              Clique em <strong>"Carregar 12 do SRD"</strong> acima para adicionar todas as 12 Especializações oficiais (Animais, Artes, Atletismo, Conhecimento, Luta, Medicina, Percepção, Persuasão, Pontaria, Sobrevivência, Tecnologia e Veículos).
+            </div>
+          {{/each}}
+        </div>
       </div>
 
     {{else if (eq activeTab "epiphany")}}

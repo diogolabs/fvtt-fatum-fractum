@@ -696,6 +696,7 @@ export class FatumEngine {
     actor,
     attributeKey = "physical",
     specializationId = null,
+    focusId = null,
     customSpecBonus = 0,
     difficulty = 2,
     tacticalAdvantage = 0,
@@ -712,19 +713,24 @@ export class FatumEngine {
     const attrScore = Math.min(5, Math.max(1, Number(actor?.system?.attributes?.[attributeKey]?.value) || 2));
     const diffValue = Math.max(0, Number(difficulty) ?? 2);
 
-    let specName = "Sem Especialização";
+    let specName = "0 - Ignorante (+0)";
     let specBonus = Number(customSpecBonus) || 0;
     if (specializationId && actor) {
       const specItem = actor.items.get(specializationId);
       if (specItem) {
-        specBonus = Number(specItem.system.rank) || 0;
-        const focus =
-          specBonus === 3
-            ? specItem.system.masterFocus
-            : specBonus === 2
-              ? specItem.system.specialistFocus
-              : "";
-        specName = `${specItem.name} (${FATUM_CONFIG.specializationRanks[specBonus]?.label ?? "Treinado"}${focus ? ` — ${focus}` : ""})`;
+        const focuses = Array.isArray(specItem.system.focuses) ? specItem.system.focuses : [];
+        const selectedFocus = focusId ? focuses.find((f) => f.id === focusId) : null;
+        if (selectedFocus) {
+          specBonus = selectedFocus.tier === "master" ? 3 : 2;
+          const tierLabel = selectedFocus.tier === "master" ? "Mestre (+3)" : "Especialista (+2)";
+          specName = `${specItem.name} — ${selectedFocus.name || tierLabel} [${tierLabel}]`;
+        } else {
+          const isTrained = Boolean(specItem.system.trained || specItem.system.rank >= 1);
+          specBonus = isTrained ? 1 : 0;
+          specName = isTrained
+            ? `${specItem.name} — Treinado (+1)`
+            : `${specItem.name} — Ignorante (+0)`;
+        }
       }
     } else if (specBonus > 0) {
       specName = `${FATUM_CONFIG.specializationRanks[specBonus]?.label ?? "Treinado"} (+${specBonus})`;

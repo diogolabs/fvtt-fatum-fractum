@@ -21,12 +21,12 @@
   </div>
 
   <div class="fatum-form-group">
-    <label>2. Especialização Aplicável (Sucessos Automáticos):</label>
-    <select name="specializationId" class="fatum-input">
+    <label>2. Especialização / Foco Aplicável (Combinável com qualquer Naipe):</label>
+    <select name="specChoice" class="fatum-input">
       <option value="">0 - Ignorante (+0 Sucessos Automáticos)</option>
-      {{#each specializations as |sp|}}
-        <option value="{{sp.id}}" {{#if sp.selected}}selected{{/if}}>
-          {{sp.name}} — {{sp.rankLabel}} (+{{sp.bonus}} Sucesso{{#if (gt sp.bonus 1)}}s{{/if}}){{#if sp.focus}} [{{sp.focus}}]{{/if}}
+      {{#each specChoices as |sc|}}
+        <option value="{{sc.value}}" {{#if sc.selected}}selected{{/if}}>
+          {{sc.label}}
         </option>
       {{/each}}
     </select>

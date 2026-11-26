@@ -5,13 +5,18 @@ const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
 /**
  * Diálogo de Resolução de Teste de Fatum Fractum (Caos das Cartas vs. Controle da Especialização)
+ * Toda Especialização ou Foco (Especialista/Mestre) pode ser combinada com qualquer Naipe (Atributo).
  */
 export class FatumTestDialog extends HandlebarsApplicationMixin(ApplicationV2) {
-  constructor({ actor = null, attributeKey = "physical", specializationId = null, difficulty = 2 } = {}, options = {}) {
+  constructor(
+    { actor = null, attributeKey = "physical", specializationId = null, focusId = null, difficulty = 2 } = {},
+    options = {}
+  ) {
     super(options);
     this.actor = actor;
     this.attributeKey = attributeKey;
     this.specializationId = specializationId;
+    this.focusId = focusId;
     this.difficulty = difficulty;
     this.tacticalAdvantage = 0;
   }
@@ -26,7 +31,7 @@ export class FatumTestDialog extends HandlebarsApplicationMixin(ApplicationV2) {
       resizable: false
     },
     position: {
-      width: 500,
+      width: 520,
       height: "auto"
     },
     actions: {
@@ -43,24 +48,40 @@ export class FatumTestDialog extends HandlebarsApplicationMixin(ApplicationV2) {
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
     const actor = this.actor;
-    const specs = actor
-      ? actor.items
-          .filter((i) => i.type === "specialization")
-          .map((i) => ({
-            id: i.id,
-            name: i.name,
-            rank: i.system.rank,
-            rankLabel: FATUM_CONFIG.specializationRanks[i.system.rank]?.label ?? "Ignorante",
-            bonus: i.system.rank,
-            focus:
-              i.system.rank === 3
-                ? i.system.masterFocus
-                : i.system.rank === 2
-                  ? i.system.specialistFocus
-                  : "",
-            selected: i.id === this.specializationId
-          }))
-      : [];
+
+    // Monta as opções do Funil de Especialização (Treinado +1 e cada Foco de Especialista +2 ou Mestre +3)
+    const specChoices = [];
+    if (actor) {
+      const specItems = actor.items
+        .filter((i) => i.type === "specialization")
+        .sort((a, b) => a.name.localeCompare(b.name));
+
+      for (const item of specItems) {
+        const isTrained = Boolean(item.system.trained || item.system.rank >= 1);
+        const focuses = Array.isArray(item.system.focuses) ? item.system.focuses : [];
+
+        if (isTrained || item.id === this.specializationId) {
+          const val = `${item.id}::base`;
+          const isSelected = item.id === this.specializationId && !this.focusId;
+          specChoices.push({
+            value: val,
+            label: `${item.name} — ${isTrained ? "1 - Treinado (+1 Sucesso Automático)" : "0 - Ignorante (+0)"}`,
+            selected: isSelected
+          });
+        }
+
+        for (const foc of focuses) {
+          const isMaster = foc.tier === "master";
+          const val = `${item.id}::${foc.id}`;
+          const isSelected = item.id === this.specializationId && this.focusId === foc.id;
+          specChoices.push({
+            value: val,
+            label: `${item.name} ▸ ${foc.name || (isMaster ? "Foco Mestre" : "Foco Especialista")} — ${isMaster ? "3 - Mestre (+3 Sucessos Automáticos)" : "2 - Especialista (+2 Sucessos Automáticos)"}`,
+            selected: isSelected
+          });
+        }
+      }
+    }
 
     const attributesList = Object.values(FATUM_CONFIG.attributes).map((attr) => {
       const score = actor?.system?.attributes?.[attr.key]?.value ?? 2;
@@ -81,7 +102,7 @@ export class FatumTestDialog extends HandlebarsApplicationMixin(ApplicationV2) {
 
     context.actor = actor;
     context.attributesList = attributesList;
-    context.specializations = specs;
+    context.specChoices = specChoices;
     context.difficultiesList = difficultiesList;
     context.tacticalAdvantage = this.tacticalAdvantage;
     context.deckRemaining = zones.deck?.availableCards.length ?? 52;
@@ -90,15 +111,22 @@ export class FatumTestDialog extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static async #onExecuteTest() {
     const attrSelect = this.element.querySelector("[name='attributeKey']");
-    const specSelect = this.element.querySelector("[name='specializationId']");
-    const customBonusInput = this.element.querySelector("[name='customSpecBonus']");
+    const specSelect = this.element.querySelector("[name='specChoice']");
     const diffSelect = this.element.querySelector("[name='difficulty']");
     const advInput = this.element.querySelector("[name='tacticalAdvantage']");
     const labelInput = this.element.querySelector("[name='actionLabel']");
 
     const attributeKey = attrSelect?.value || this.attributeKey;
-    const specializationId = specSelect?.value || null;
-    const customSpecBonus = Number(customBonusInput?.value ?? 0);
+    const rawSpec = specSelect?.value || "";
+    let specializationId = null;
+    let focusId = null;
+
+    if (rawSpec.includes("::")) {
+      const [sId, fId] = rawSpec.split("::");
+      specializationId = sId || null;
+      focusId = fId && fId !== "base" ? fId : null;
+    }
+
     const difficulty = Number(diffSelect?.value ?? 2);
     const tacticalAdvantage = Number(advInput?.value ?? 0);
     const label = labelInput?.value?.trim() || "";
@@ -107,7 +135,7 @@ export class FatumTestDialog extends HandlebarsApplicationMixin(ApplicationV2) {
       actor: this.actor,
       attributeKey,
       specializationId,
-      customSpecBonus,
+      focusId,
       difficulty,
       tacticalAdvantage,
       label

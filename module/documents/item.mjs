@@ -4,10 +4,13 @@ export class FatumItem extends Item {
     let details = this.system.description || "";
 
     if (this.type === "specialization") {
+      const focuses = Array.isArray(this.system.focuses) ? this.system.focuses : [];
+      const focusesHtml = focuses.length
+        ? `<ul>${focuses.map((f) => `<li><strong>${f.tier === "master" ? "Mestre (+3)" : "Especialista (+2)"}:</strong> ${f.name || "Foco"}</li>`).join("")}</ul>`
+        : "";
       details = `
-        <p><strong>Grau:</strong> ${this.system.rankLabel} (+${this.system.autoSuccesses} Sucesso(s) Automático(s))</p>
-        ${this.system.specialistFocus ? `<p><strong>Especialista (+2):</strong> ${this.system.specialistFocus}</p>` : ""}
-        ${this.system.masterFocus ? `<p><strong>Mestre (+3):</strong> ${this.system.masterFocus}</p>` : ""}
+        <p><strong>Área Base:</strong> ${this.system.trained ? "Treinado (+1 Sucesso Automático)" : "Ignorante (+0)"}</p>
+        ${focusesHtml}
         ${details}`;
     } else if (this.type === "epiphany") {
       details = `

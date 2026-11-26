@@ -9,34 +9,13 @@
 
   <section class="fatum-sheet-body">
     {{#if (eq item.type "specialization")}}
-      <div class="fatum-form-row-2">
-        <div class="fatum-form-group">
-          <label>Atributo Padrão:</label>
-          <select name="system.defaultAttribute" class="fatum-input">
-            <option value="physical" {{#if (eq system.defaultAttribute "physical")}}selected{{/if}}>♣️ Físico (Paus)</option>
-            <option value="social" {{#if (eq system.defaultAttribute "social")}}selected{{/if}}>♥️ Social (Copas)</option>
-            <option value="mental" {{#if (eq system.defaultAttribute "mental")}}selected{{/if}}>♦️ Mental (Ouros)</option>
-            <option value="spiritual" {{#if (eq system.defaultAttribute "spiritual")}}selected{{/if}}>♠️ Espiritual (Espadas)</option>
-          </select>
-        </div>
-        <div class="fatum-form-group">
-          <label>Grau do Funil (Sucessos Automáticos):</label>
-          <select name="system.rank" data-dtype="Number" class="fatum-input">
-            <option value="0" {{#if (eq system.rank 0)}}selected{{/if}}>0 - Ignorante (+0 Sucessos)</option>
-            <option value="1" {{#if (eq system.rank 1)}}selected{{/if}}>1 - Treinado (+1 Sucesso Automático)</option>
-            <option value="2" {{#if (eq system.rank 2)}}selected{{/if}}>2 - Especialista (+2 Sucessos Automáticos)</option>
-            <option value="3" {{#if (eq system.rank 3)}}selected{{/if}}>3 - Mestre (+3 Sucessos Automáticos)</option>
-          </select>
-        </div>
-      </div>
       <div class="fatum-form-group">
-        <label>Foco Especialista (+2 Sucessos):</label>
-        <input type="text" name="system.specialistFocus" value="{{system.specialistFocus}}" class="fatum-input" />
+        <label class="fatum-checkbox-label">
+          <input type="checkbox" name="system.trained" {{checked system.trained}} />
+          1 - Treinado (+1 Sucesso Automático na área base; combinável com qualquer Naipe)
+        </label>
       </div>
-      <div class="fatum-form-group">
-        <label>Foco Mestre (+3 Sucessos):</label>
-        <input type="text" name="system.masterFocus" value="{{system.masterFocus}}" class="fatum-input" />
-      </div>
+      <p class="fatum-hint-text">Os focos diversos de Especialista (+2) e Mestre (+3) podem ser adicionados diretamente no card da Especialização na Ficha do Arcano.</p>
     {{else if (eq item.type "equipment")}}
       <div class="fatum-form-row-2">
         <div class="fatum-form-group">
@@ -57,7 +36,7 @@
     {{/if}}
 
     <div class="fatum-form-group">
-      <label>Descrição / Notas:</label>
+      <label>Exemplos do SRD / Descrição:</label>
       <textarea name="system.description" rows="5" class="fatum-textarea">{{system.description}}</textarea>
     </div>
   </section>

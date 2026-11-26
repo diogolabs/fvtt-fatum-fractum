@@ -154,12 +154,14 @@ export class FatumArcanoData extends foundry.abstract.TypeDataModel {
       sp.ponta7
     ].filter(Boolean).length;
 
-    // Pontos gastos em Especializações (Passo 2: 4 pontos iniciais)
+    // Pontos gastos em Especializações (Passo 2: 4 pontos iniciais; Treinado = 1 pt + 1 pt por foco de Especialista/Mestre)
     const items = this.parent?.items ?? [];
     let specPoints = 0;
     for (const item of items) {
       if (item.type === "specialization") {
-        specPoints += Number(item.system.rank) || 0;
+        const isTrained = Boolean(item.system.trained || item.system.rank >= 1);
+        const focusCount = Array.isArray(item.system.focuses) ? item.system.focuses.length : 0;
+        specPoints += (isTrained ? 1 : 0) + focusCount;
       }
     }
     this.specializationPointsSpent = specPoints;

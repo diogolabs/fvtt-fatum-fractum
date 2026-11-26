@@ -19,10 +19,9 @@ export class FatumActor extends Actor {
         img: "icons/sundries/gaming/playing-cards-grey.webp",
         system: {
           areaKey: spec.key,
-          defaultAttribute: spec.defaultAttribute,
+          trained: false,
           rank: 0,
-          specialistFocus: spec.specialistExamples[0] ?? "",
-          masterFocus: spec.masterExamples[0] ?? "",
+          focuses: [],
           description: `<p><strong>Exemplos de Especialista (+2):</strong> ${spec.specialistExamples.join(" • ")}</p><p><strong>Exemplos de Mestre (+3):</strong> ${spec.masterExamples.join(" • ")}</p>`
         }
       });

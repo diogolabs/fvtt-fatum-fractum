@@ -92,84 +92,72 @@ export const FATUM_CONFIG = {
     {
       key: "animais",
       name: "Animais",
-      defaultAttribute: "spiritual",
       specialistExamples: ["Adestramento e Guarda", "Veterinária de Campo", "Montaria e Tração"],
       masterExamples: ["Controle de Matilhas e Feras Hostis", "Cirurgia e Toxicologia Animal", "Leitura de Instinto e Rastreio Vivo"]
     },
     {
       key: "artes",
       name: "Artes",
-      defaultAttribute: "social",
       specialistExamples: ["Falsificação e Restauração", "Música e Performance", "Artes Visuais e Cenografia"],
       masterExamples: ["Falsificação Indetectável de Relíquias e Documentos", "Hipnose Acústica e Ressonância Sonora", "Ilusionismo Arquitetônico e Camuflagem"]
     },
     {
       key: "atletismo",
       name: "Atletismo",
-      defaultAttribute: "physical",
       specialistExamples: ["Parkour e Escalada Urbana", "Natação e Mergulho", "Corrida e Resistência Extrema"],
       masterExamples: ["Acrobacia Letal em Queda Livre", "Apneia Tática e Combate Subaquático", "Fuga Implacável (Sem Exaustão)"]
     },
     {
       key: "conhecimento",
       name: "Conhecimento",
-      defaultAttribute: "mental",
       specialistExamples: ["Ocultismo e Demonologia", "História e Teologia", "Ciências Forenses e Direito"],
       masterExamples: ["Cartografia do Véu e Nomes Verdadeiros", "Arquivos Proibidos da Cúria e dos Círculos", "Reconstrução Criminal e Brechas Legais"]
     },
     {
       key: "luta",
       name: "Luta",
-      defaultAttribute: "physical",
       specialistExamples: ["Boxe e Briga de Rua", "Armas Brancas e Lâminas", "Imobilização e Krav Maga"],
       masterExamples: ["Nocaute Letal em Ponto Vital", "Esgrima Urbana e Desarme Instantâneo", "Submissão Silenciosa e Quebra de Membros"]
     },
     {
       key: "medicina",
       name: "Medicina",
-      defaultAttribute: "mental",
       specialistExamples: ["Trauma e Cirurgia de Emergência", "Toxicologia e Farmacologia", "Psiquiatria e Trauma Mental"],
       masterExamples: ["Reanimação em Campo sob Fogo", "Síntese de Venenos e Antídotos Raros", "Blindagem Psíquica e Interrogatório Clínico"]
     },
     {
       key: "percepcao",
       name: "Percepção",
-      defaultAttribute: "mental",
       specialistExamples: ["Investigação de Cena de Crime", "Vigilância e Contra-Vigilância", "Leitura Corporal e Microexpressões"],
       masterExamples: ["Detecção de Anomalias do Véu e Rastros Ocultos", "Rastreamento Urbano Invisível", "Detector Humano de Mentiras e Intenções"]
     },
     {
       key: "persuasao",
       name: "Persuasão",
-      defaultAttribute: "social",
       specialistExamples: ["Negociação e Suborno", "Interrogatório e Intimidação", "Sedução e Infiltração Social"],
       masterExamples: ["Coerção Psicológica e Quebra de Vontade", "Extorsão Fria sob Pressão Mortal", "Engenharia Social e Identidade Falsa"]
     },
     {
       key: "pontaria",
       name: "Pontaria",
-      defaultAttribute: "physical",
       specialistExamples: ["Pistolas e Combate Curto (CQB)", "Rifles de Precisão", "Armas Improvisadas e Arremesso"],
       masterExamples: ["Tiro Instintivo em Movimento (Duplo Disparo)", "Disparo Cirúrgico a Longa Distância", "Arremesso Letal com Qualquer Objeto"]
     },
     {
       key: "sobrevivencia",
       name: "Sobrevivência",
-      defaultAttribute: "spiritual",
       specialistExamples: ["Rastreamento e Caça Urbana", "Furtividade e Emboscada", "Orientação e Abrigo Hostil"],
       masterExamples: ["Caçador de Sombras e Entidades", "Fantasma Urbano (Invisibilidade em Multidão)", "Sobrevivência em Zonas Contaminadas pelo Véu"]
     },
     {
       key: "tecnologia",
       name: "Tecnologia",
-      defaultAttribute: "mental",
       specialistExamples: ["Invasão de Sistemas (Hacking)", "Eletrônica e Vigilância", "Explosivos e Demolição"],
       masterExamples: ["Guerra Cibernética e Apagão de Redes", "Engenharia Reversa de Dispositivos Ocultos", "Detonação Controlada e Armadilhas Táticas"]
     },
     {
       key: "veiculos",
       name: "Veículos",
-      defaultAttribute: "physical",
       specialistExamples: ["Condução Evasiva (Carros)", "Motocicletas e Becos", "Embarcações e Aeronaves Leves"],
       masterExamples: ["Perseguição em Alta Velocidade e Manobra Letal", "Acrobacia Urbana em Duas Rodas", "Pilotagem Cega sob Condições Extremas"]
     }
