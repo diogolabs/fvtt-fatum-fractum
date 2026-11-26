@@ -5,9 +5,9 @@
       "npc": "NPC / Entidade da Banca"
     },
     "Item": {
-      "specialization": "Especialização (O Funil)",
-      "epiphany": "Epifania (Arcano Maior)",
-      "equipment": "Equipamento / Relíquia",
+      "specialization": "Especialização",
+      "epiphany": "Epifania",
+      "equipment": "Equipamento",
       "stigma": "Estigma"
     }
   },

@@ -2,7 +2,7 @@
   "id": "fatum-fractum",
   "title": "Fatum Fractum — O Destino Partido (SRD)",
   "description": "Game System oficial de Fatum Fractum (Noir Oculto / Anjos vs. Demônios Rebeldes) para Foundry VTT v13 e v14. Inclui resolução sem dados com Baralho de 52 Cartas integrado, Saco do Livre-Arbítrio (Fichas Pretas da Ordem e Vermelhas da Entropia), Estrela de Sete Pontas de São Tomás de Aquino, As 22 Epifanias do Tarô, Estigmas, Relógio do Apocalipse e A Mesa da Banca (Showdown Cósmico Texas Hold'em com Flerte, Fold e Call baseada em fvtt-card-table).",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "compatibility": {
     "minimum": "13",
     "verified": "14",

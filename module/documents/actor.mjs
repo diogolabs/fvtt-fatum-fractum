@@ -1,9 +1,9 @@
-import { FATUM_CONFIG } from "../config.mjs";
+import { SYSTEM_ID, FATUM_CONFIG } from "../config.mjs";
 import { FatumEngine } from "../helpers/fatum-engine.mjs";
 
 export class FatumActor extends Actor {
   /**
-   * Popula as 12 Especializações básicas do SRD (em nível 0 - Ignorante) caso o personagem ainda não as possua
+   * Popula as 12 Especializações básicas do SRD caso o personagem ainda não as possua
    */
   async seedCoreSpecializations() {
     const existingNames = new Set(
@@ -22,29 +22,67 @@ export class FatumActor extends Actor {
           trained: false,
           rank: 0,
           focuses: [],
-          description: `<p><strong>Exemplos de Especialista (+2):</strong> ${spec.specialistExamples.join(" • ")}</p><p><strong>Exemplos de Mestre (+3):</strong> ${spec.masterExamples.join(" • ")}</p>`
+          description: `<p><strong>Especialista (+2):</strong> ${spec.specialistExamples.join(" • ")}</p><p><strong>Mestre (+3):</strong> ${spec.masterExamples.join(" • ")}</p>`
         }
       });
     }
 
     if (toCreate.length > 0) {
       await this.createEmbeddedDocuments("Item", toCreate);
-      ui.notifications.info(`${toCreate.length} Especializações do SRD adicionadas à ficha de ${this.name}.`);
+      ui.notifications.info(`${toCreate.length} Especializações carregadas em ${this.name}.`);
     }
   }
 
   /**
-   * Passo 5 da Criação: Sorteia 3 Arcanos Maiores dentre os 22 do Tarô para o jogador escolher 1 como sua Epifania
+   * Sorteia 3 Arcanos Maiores diretamente do Baralho de Tarô (22 cartas) do mundo,
+   * impedindo cartas já vinculadas a outros jogadores.
    */
   async drawThreeTarotEpiphanies() {
-    const pool = [...FATUM_CONFIG.epiphanies];
-    for (let i = pool.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [pool[i], pool[j]] = [pool[j], pool[i]];
+    let { tarotDeck, tarotTakenPile } = FatumEngine.getZones();
+    if (!tarotDeck || !tarotTakenPile) {
+      const setup = await FatumEngine.bootstrapWorldZones({ notify: false });
+      tarotDeck = setup.tarotDeck;
+      tarotTakenPile = setup.tarotTakenPile;
     }
-    const three = pool.slice(0, 3);
+
+    // Se este personagem já possuía uma carta retirada na pilha de vinculados, devolve-a ao baralho antes de novo sorteio
+    const prevKey = this.system.epiphany?.arcanaKey;
+    if (prevKey && tarotTakenPile && tarotDeck) {
+      const prevCard = tarotTakenPile.cards.find(
+        (c) => c.getFlag(SYSTEM_ID, "state.arcanaKey") === prevKey
+      );
+      if (prevCard) {
+        await tarotTakenPile.pass(tarotDeck, [prevCard.id], { chatNotification: false });
+      }
+    }
+
+    await tarotDeck.shuffle({ chatNotification: false });
+
+    // Filtra também quaisquer chaves já usadas por outros Arcanos do mundo
+    const takenByOthers = new Set(
+      game.actors
+        .filter((a) => a.type === "arcano" && a.id !== this.id && a.system?.epiphany?.arcanaKey)
+        .map((a) => a.system.epiphany.arcanaKey)
+    );
+
+    const availableCards = [...tarotDeck.availableCards].filter((c) => {
+      const k = c.getFlag(SYSTEM_ID, "state.arcanaKey");
+      return k && !takenByOthers.has(k);
+    });
+
+    if (availableCards.length === 0) {
+      ui.notifications.warn("Não há Arcanos Maiores disponíveis no Baralho de Tarô!");
+      return [];
+    }
+
+    const drawnDocs = availableCards.slice(0, 3);
+    const threeKeys = drawnDocs.map((c) => c.getFlag(SYSTEM_ID, "state.arcanaKey"));
+    const threeConfigs = threeKeys
+      .map((k) => FATUM_CONFIG.epiphanies.find((e) => e.key === k))
+      .filter(Boolean);
+
     await this.update({
-      "system.epiphany.drawnChoices": three.map((e) => e.key)
+      "system.epiphany.drawnChoices": threeKeys
     });
 
     await ChatMessage.create({
@@ -53,38 +91,82 @@ export class FatumActor extends Actor {
         <div class="fatum-chat-card fatum-chat-tarot">
           <div class="fatum-chat-header">
             <span>🔮</span>
-            <strong>SORTEIO DA EPIFANIA (3 ARCANOS MAIORES)</strong>
+            <strong>SORTEIO DE EPIFANIA (${tarotDeck.availableCards.length} no Baralho de Tarô)</strong>
           </div>
           <div class="fatum-chat-body">
-            <p>O Véu se partiu diante de <strong>${this.name}</strong> e projetou 3 Arquétipos na mesa. Escolha 1 na sua ficha:</p>
+            <p><strong>${this.name}</strong> sacou 3 Arcanos Maiores do Baralho de Tarô:</p>
             <ul>
-              ${three.map((e) => `<li><strong>${e.name}</strong> — <em>Passivo:</em> ${e.passive} | <em>Ativo:</em> ${e.active}</li>`).join("")}
+              ${threeConfigs.map((e) => `<li><strong>${e.name}</strong> — <em>Passivo:</em> ${e.passive} | <em>Ativo:</em> ${e.active}</li>`).join("")}
             </ul>
           </div>
         </div>`
     });
-    return three;
+    return threeConfigs;
   }
 
   /**
-   * Define o Arcano Maior da Epifania a partir da chave
+   * Escolhe 1 dos 3 Arcanos Maiores sorteados:
+   * - Transfere a carta escolhida do Baralho de Tarô para a Pilha de Arcanos Vinculados (para que nenhum outro jogador possa tirá-la)
+   * - As outras 2 opções voltam/permanecem embaralhadas no Baralho de Tarô
+   * - Limpa `drawnChoices` para que as 3 opções sumam imediatamente da ficha!
    */
   async selectEpiphany(arcanaKey) {
     const cfg = FATUM_CONFIG.epiphanies.find((e) => e.key === arcanaKey);
     if (!cfg) return;
+
+    // Verifica se outro personagem já possui este Arcano
+    const otherOwner = game.actors.find(
+      (a) => a.type === "arcano" && a.id !== this.id && a.system?.epiphany?.arcanaKey === arcanaKey
+    );
+    if (otherOwner) {
+      ui.notifications.warn(`${cfg.name} já pertence a ${otherOwner.name}! Dois Arcanos não podem ter o mesmo Arcano Maior.`);
+      return;
+    }
+
+    let { tarotDeck, tarotTakenPile } = FatumEngine.getZones();
+    if (!tarotDeck || !tarotTakenPile) {
+      const setup = await FatumEngine.bootstrapWorldZones({ notify: false });
+      tarotDeck = setup.tarotDeck;
+      tarotTakenPile = setup.tarotTakenPile;
+    }
+
+    if (tarotDeck && tarotTakenPile) {
+      // Devolve o Arcano anterior deste personagem ao deck, se houver
+      const oldKey = this.system.epiphany?.arcanaKey;
+      if (oldKey && oldKey !== arcanaKey) {
+        const oldCard = tarotTakenPile.cards.find(
+          (c) => c.getFlag(SYSTEM_ID, "state.arcanaKey") === oldKey
+        );
+        if (oldCard) {
+          await tarotTakenPile.pass(tarotDeck, [oldCard.id], { chatNotification: false });
+        }
+      }
+
+      // Retira a carta escolhida do Baralho de Tarô e coloca em Arcanos Vinculados
+      const chosenCard = tarotDeck.availableCards.find(
+        (c) => c.getFlag(SYSTEM_ID, "state.arcanaKey") === arcanaKey
+      );
+      if (chosenCard) {
+        await tarotDeck.pass(tarotTakenPile, [chosenCard.id], {
+          updateData: { face: 0 },
+          chatNotification: false
+        });
+      }
+      await tarotDeck.shuffle({ chatNotification: false });
+    }
+
     await this.update({
       "system.epiphany.arcanaKey": cfg.key,
       "system.epiphany.arcanaName": cfg.name,
       "system.epiphany.passiveGift": cfg.passive,
       "system.epiphany.activeGift": cfg.active,
+      "system.epiphany.drawnChoices": [],
       "system.epiphany.inversionState": "none"
     });
   }
 
   /**
-   * Seção 8 e Seção 5: Ativa o Dom Ativo da Epifania
-   * - 1ª vez na cena: Custa 1 Ficha do Saco do Livre-Arbítrio para a Banca.
-   * - Abuso (2ª vez ou mais na mesma cena): Puxa 1 Ficha às cegas direto para a ficha como ESTIGMA!
+   * Ativa o Dom Ativo da Epifania
    */
   async activateEpiphanyGift({ freeFromShowdown = false } = {}) {
     const ep = this.system.epiphany;
@@ -101,13 +183,12 @@ export class FatumActor extends Actor {
       if (!chip) return;
       costNote = `Custou 1 Ficha (${chip === "black" ? "⚫ Preta" : "🔴 Vermelha"}) do Saco do Livre-Arbítrio.`;
     } else {
-      // Abuso da Epifania (2ª+ vez na mesma cena): vira Estigma direto na ficha!
       const drawn = await FatumEngine.drawBlindChipsFromBag(1);
       const stigmaColor = drawn?.[0] ?? (Math.random() < 0.5 ? "black" : "red");
       const field = stigmaColor === "black" ? "system.stigmas.black" : "system.stigmas.red";
       const currentVal = Number(this.system.stigmas[stigmaColor]) || 0;
       await this.update({ [field]: Math.min(10, currentVal + 1) });
-      costNote = `⚠️ ABUSO DA EPIFANIA (${usedCount + 1}ª vez na cena)! A ficha puxada (${stigmaColor === "black" ? "⚫ Preta — Ordem" : "🔴 Vermelha — Entropia"}) cravou-se diretamente na alma de ${this.name} como um ESTIGMA!`;
+      costNote = `⚠️ ABUSO DA EPIFANIA (${usedCount + 1}ª vez na cena)! +1 Estigma (${stigmaColor === "black" ? "⚫ Preto" : "🔴 Vermelho"}) na ficha!`;
     }
 
     await this.update({
@@ -123,7 +204,6 @@ export class FatumActor extends Actor {
             <strong>DOM ATIVO: ${ep.arcanaName.toUpperCase()}</strong>
           </div>
           <div class="fatum-chat-body">
-            <p><strong>${this.name}</strong> rasga o Véu e invoca o Dom Ativo de sua Epifania:</p>
             <blockquote class="fatum-wish-quote">${ep.activeGift}</blockquote>
             <p class="fatum-cost-note">${costNote}</p>
           </div>
@@ -131,10 +211,7 @@ export class FatumActor extends Actor {
     });
   }
 
-  /**
-   * Expurga 1 Estigma através de um sacrifício mortal genuíno e doloroso (Seção 5)
-   */
-  async expurgateStigma(color = "black", sacrificeReason = "Sacrifício mortal genuíno pelo Livre-Arbítrio") {
+  async expurgateStigma(color = "black", sacrificeReason = "Sacrifício pelo Livre-Arbítrio") {
     const current = Number(this.system?.stigmas?.[color]) || 0;
     if (current <= 0) {
       ui.notifications.warn(`${this.name} não possui Estigmas dessa cor para expurgar.`);
@@ -153,7 +230,7 @@ export class FatumActor extends Actor {
             <strong>EXPURGO DE ESTIGMA</strong>
           </div>
           <div class="fatum-chat-body">
-            <p>Através de um sacrifício doloroso (<em>${sacrificeReason}</em>), <strong>${this.name}</strong> expurgou <strong>1 Estigma ${color === "black" ? "Preto (Ordem)" : "Vermelho (Entropia)"}</strong> de sua alma!</p>
+            <p><strong>${this.name}</strong> expurgou <strong>1 Estigma ${color === "black" ? "Preto" : "Vermelho"}</strong> (${sacrificeReason}).</p>
           </div>
         </div>`
     });

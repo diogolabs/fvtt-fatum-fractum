@@ -484,6 +484,35 @@ export class FatumEngine {
     return list;
   }
 
+  static buildTarot22CardsData() {
+    const defaultImg = "icons/sundries/gaming/playing-cards-grey.webp";
+    return FATUM_CONFIG.epiphanies.map((ep, idx) => ({
+      name: ep.name,
+      type: "base",
+      suit: "tarot",
+      value: idx,
+      face: 0,
+      faces: [
+        {
+          name: ep.name,
+          img: defaultImg,
+          text: `Passivo: ${ep.passive} | Ativo: ${ep.active}`
+        }
+      ],
+      back: { name: "Tarô do Véu", img: defaultImg },
+      flags: {
+        [SYSTEM_ID]: {
+          state: {
+            arcanaKey: ep.key,
+            arcanaNumber: ep.number,
+            passive: ep.passive,
+            active: ep.active
+          }
+        }
+      }
+    }));
+  }
+
   static async ensureUserPrivateHand(user = game.user) {
     let hand = game.cards.find(
       (c) => c.type === "hand" && CardStateManager.getStackState(c).ownerUserId === user.id
@@ -566,13 +595,49 @@ export class FatumEngine {
     );
     if (!discardPile) {
       discardPile = await Cards.create({
-        name: "Descarte do Destino (Relógio do Apocalipse)",
+        name: "Descarte do Destino",
         type: "pile",
         img: defaultImg,
         ownership: sharedOwnership,
         flags: {
           [SYSTEM_ID]: {
             stackState: { gameMode: "fatum", zoneType: "discard" }
+          }
+        }
+      });
+    }
+
+    let tarotDeck = game.cards.find(
+      (c) => c.type === "deck" && CardStateManager.getStackState(c).zoneType === "tarot"
+    );
+    if (!tarotDeck) {
+      tarotDeck = await Cards.create({
+        name: "Baralho de Tarô (22 Arcanos Maiores)",
+        type: "deck",
+        img: defaultImg,
+        ownership: sharedOwnership,
+        cards: this.buildTarot22CardsData(),
+        flags: {
+          [SYSTEM_ID]: {
+            stackState: { gameMode: "fatum", zoneType: "tarot" }
+          }
+        }
+      });
+      await tarotDeck.shuffle({ chatNotification: false });
+    }
+
+    let tarotTakenPile = game.cards.find(
+      (c) => c.type === "pile" && CardStateManager.getStackState(c).zoneType === "tarot_taken"
+    );
+    if (!tarotTakenPile) {
+      tarotTakenPile = await Cards.create({
+        name: "Arcanos Maiores Vinculados",
+        type: "pile",
+        img: defaultImg,
+        ownership: sharedOwnership,
+        flags: {
+          [SYSTEM_ID]: {
+            stackState: { gameMode: "fatum", zoneType: "tarot_taken" }
           }
         }
       });
@@ -585,33 +650,37 @@ export class FatumEngine {
     }
 
     if (notify) {
-      ui.notifications.info("Fatum Fractum | Baralho do Destino (52 cartas), Descarte e Mesa da Banca prontos!");
+      ui.notifications.info("Fatum Fractum | Baralho do Destino (52), Tarô (22), Descarte e Mesa da Banca prontos!");
     }
 
-    return { deck, communityPile, discardPile };
+    return { deck, communityPile, discardPile, tarotDeck, tarotTakenPile };
   }
 
   static getZones() {
     const deck =
       game.cards?.find((c) => c.type === "deck" && CardStateManager.getStackState(c).zoneType === "deck") ??
-      game.cards?.find((c) => c.type === "deck") ??
+      game.cards?.find((c) => c.type === "deck" && CardStateManager.getStackState(c).zoneType !== "tarot") ??
+      null;
+    const tarotDeck =
+      game.cards?.find((c) => c.type === "deck" && CardStateManager.getStackState(c).zoneType === "tarot") ??
+      null;
+    const tarotTakenPile =
+      game.cards?.find((c) => c.type === "pile" && CardStateManager.getStackState(c).zoneType === "tarot_taken") ??
       null;
     const communityPile =
       game.cards?.find((c) => c.type === "pile" && CardStateManager.getStackState(c).zoneType === "community") ??
-      game.cards?.find((c) => c.type === "pile") ??
       null;
     const discardPile =
       game.cards?.find(
         (c) => c.type === "pile" && c.id !== communityPile?.id && CardStateManager.getStackState(c).zoneType === "discard"
       ) ??
-      game.cards?.find((c) => c.type === "pile" && c.id !== communityPile?.id) ??
       null;
     const playerHand =
       game.cards?.find((c) => c.type === "hand" && CardStateManager.getStackState(c).ownerUserId === game.user.id) ??
       game.cards?.find((c) => c.type === "hand" && c.name === `Mão de ${game.user.name}`) ??
       null;
 
-    return { deck, communityPile, discardPile, playerHand };
+    return { deck, tarotDeck, tarotTakenPile, communityPile, discardPile, playerHand };
   }
 
   /* ======================================================================== */

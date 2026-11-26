@@ -1,6 +1,6 @@
 {
   "name": "fatum-fractum",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Fatum Fractum (SRD) Game System for Foundry VTT v13 & v14",
   "type": "module",
   "main": "module/fatum-fractum.mjs",

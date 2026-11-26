@@ -180,6 +180,19 @@ export class FatumActorSheet extends api.HandlebarsApplicationMixin(sheets.Actor
       .map((k) => FATUM_CONFIG.epiphanies.find((e) => e.key === k))
       .filter(Boolean);
 
+    const takenByOthers = new Set(
+      game.actors
+        .filter((a) => a.type === "arcano" && a.id !== actor.id && a.system?.epiphany?.arcanaKey)
+        .map((a) => a.system.epiphany.arcanaKey)
+    );
+    const availableEpiphanies = FATUM_CONFIG.epiphanies.map((ep) => ({
+      ...ep,
+      isTakenByOther: takenByOthers.has(ep.key),
+      isSelected: ep.key === actor.system.epiphany?.arcanaKey
+    }));
+    const zones = FatumEngine.getZones();
+    const tarotDeckRemaining = zones.tarotDeck?.availableCards.length ?? 22 - takenByOthers.size;
+
     const stigmaSlots = [];
     const blackCount = Number(actor.system.stigmas?.black) || 0;
     const redCount = Number(actor.system.stigmas?.red) || 0;
@@ -223,6 +236,8 @@ export class FatumActorSheet extends api.HandlebarsApplicationMixin(sheets.Actor
       stigmaItems,
       starAxes,
       drawnEpiphanyChoices,
+      availableEpiphanies,
+      tarotDeckRemaining,
       stigmaSlots,
       enrichedBiography,
       enrichedNotes

@@ -5,9 +5,9 @@
       "npc": "NPC / House Entity"
     },
     "Item": {
-      "specialization": "Specialization (The Funnel)",
-      "epiphany": "Epiphany (Major Arcana)",
-      "equipment": "Equipment / Relic",
+      "specialization": "Specialization",
+      "epiphany": "Epiphany",
+      "equipment": "Equipment",
       "stigma": "Stigma"
     }
   },
