@@ -3,19 +3,19 @@
   <header class="fvtt-ct-toolbar fatum-banca-header">
     <div class="fatum-economy-pills">
       <!-- SACO DO LIVRE-ARBÍTRIO (COLETIVO — CORES SEMPRE OCULTAS) -->
-      <div class="fatum-econ-pill bag-pill" title="As fichas dentro do Saco são sempre ocultas (sorteadas de um saco inicial de 50 fichas esvaziado até 1 + Nº de jogadores). Só se descobre a cor ao sacar.">
+      <div class="fatum-econ-pill bag-pill" title="Livre-Arbítrio da Mesa ({{economy.freeWillLevel}}) + Jogadores Ativos ({{economy.activePlayersCount}}) = {{economy.maxFreeWill}} fichas ocultas">
         <span class="pill-icon">🎒</span>
         <div class="pill-details">
           <span class="pill-title">Saco do Livre-Arbítrio</span>
           <span class="pill-value">
             <strong>{{economy.bagTotal}}</strong> ficha(s) oculta(s)
-            <small>(Meta: <strong>{{economy.maxFreeWill}}</strong>)</small>
+            <small>(Nível {{economy.freeWillLevel}} + {{economy.activePlayersCount}} Jog. = <strong>{{economy.maxFreeWill}}</strong>)</small>
           </span>
         </div>
         {{#if isGM}}
           <div class="pill-gm-controls">
-            <button type="button" class="fvtt-ct-btn primary mini" data-action="adjustBaseFreeWill" data-delta="1" title="Aumentar Livre-Arbítrio do Grupo em +1 (+1 Ficha às cegas)">+1</button>
-            <button type="button" class="fvtt-ct-btn mini" data-action="adjustBaseFreeWill" data-delta="-1" title="Reduzir Livre-Arbítrio do Grupo em -1 (-1 Ficha às cegas)">-1</button>
+            <button type="button" class="fvtt-ct-btn primary mini" data-action="adjustBaseFreeWill" data-delta="1" title="Aumentar Nível de Livre-Arbítrio da Mesa em +1 (+1 Ficha às cegas)">+1 Nível</button>
+            <button type="button" class="fvtt-ct-btn mini" data-action="adjustBaseFreeWill" data-delta="-1" title="Reduzir Nível de Livre-Arbítrio da Mesa em -1">-1 Nível</button>
           </div>
         {{/if}}
       </div>
@@ -81,10 +81,10 @@
         <div class="fvtt-ct-zone-box">
           <h4><i class="fa-solid fa-crown"></i> Preparação da Sessão (Arauto)</h4>
           <div class="fatum-sidebar-row">
-            <label>Nº Jogadores:</label>
+            <label title="Deixe 0 nas Configurações do Sistema para contar apenas os jogadores logados ({{economy.onlinePlayersCount}} online agora), ou defina o número fixo aqui">Jogadores ({{economy.onlinePlayersCount}} online):</label>
             <input type="number" name="blindBagPlayerCount" value="{{economy.activePlayersCount}}" min="1" max="10" class="fvtt-ct-custom-bet-input" />
-            <button type="button" class="fvtt-ct-btn primary mini" data-action="prepareBlindBag" title="Sorteia às cegas 1 + Nº de jogadores (+ bônus da Estrela) fichas Pretas/Vermelhas e zera a Banca">
-              🎲 Sortear Saco
+            <button type="button" class="fvtt-ct-btn primary mini" data-action="prepareBlindBag" title="Esvazia o saco de 50 fichas às cegas até restar: Nível de Livre-Arbítrio ({{economy.freeWillLevel}}) + Jogadores">
+              🎲 Preparar Saco
             </button>
           </div>
           <div class="fvtt-ct-zone-buttons" style="margin-top:6px;">

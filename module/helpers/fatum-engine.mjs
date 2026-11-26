@@ -20,17 +20,32 @@ export class FatumEngine {
 
   static getEconomy() {
     const raw = game.settings.get(SYSTEM_ID, "worldEconomy") ?? {};
-    const bag = Array.isArray(raw.freeWillBag) ? raw.freeWillBag : ["black", "red", "black", "red"];
+    const bag = Array.isArray(raw.freeWillBag) ? raw.freeWillBag : ["black", "red"];
     const blackInBag = bag.filter((c) => c === "black").length;
     const redInBag = bag.filter((c) => c === "red").length;
 
-    const nonGmPlayers = game.users?.filter((u) => !u.isGM).length || 0;
-    const arcanoActors = game.actors?.filter((a) => a.type === "arcano" && a.hasPlayerOwner).length || 0;
+    // Quantidade de jogadores ativos (logados no momento, não-GM; se só o GM estiver logado testando, conta 1)
+    const loggedNonGmCount = game.users?.filter((u) => !u.isGM && u.active).length || 0;
+    const onlinePlayersCount = loggedNonGmCount > 0 ? loggedNonGmCount : 1;
+
+    // Configuração fixa do mundo (0 = detectar automaticamente jogadores ativos logados)
+    let configuredFixed = 0;
+    try {
+      configuredFixed = Number(game.settings.get(SYSTEM_ID, "fixedPlayerCount")) || 0;
+    } catch {
+      configuredFixed = 0;
+    }
+
     const activePlayersCount =
-      raw.playerCountOverride || Math.max(1, nonGmPlayers, arcanoActors, 3);
+      configuredFixed > 0
+        ? configuredFixed
+        : Number(raw.playerCountOverride) > 0
+          ? Number(raw.playerCountOverride)
+          : onlinePlayersCount;
 
     const baseBonus = Number(raw.baseBonus) || 0;
-    const maxFreeWill = 1 + activePlayersCount + baseBonus;
+    const freeWillLevel = 1 + baseBonus; // Nível de Livre-Arbítrio da mesa (começa em 1, sobe +1 a cada ciclo da Estrela)
+    const maxFreeWill = freeWillLevel + activePlayersCount;
 
     const starPoints = raw.starPoints ?? {
       ponta1: false,
@@ -50,7 +65,10 @@ export class FatumEngine {
       blackInBag,
       redInBag,
       activePlayersCount,
+      onlinePlayersCount,
+      configuredFixed,
       baseBonus,
+      freeWillLevel,
       maxFreeWill,
       bancaReserve: {
         black: Number(raw.bancaReserve?.black) || 0,
@@ -112,8 +130,18 @@ export class FatumEngine {
    */
   static async prepareSessionBlindBag({ playerCount = null, resetBanca = true } = {}) {
     const econ = this.getEconomy();
-    const numPlayers = playerCount !== null ? Number(playerCount) : econ.activePlayersCount;
-    const targetFreeWill = 1 + numPlayers + econ.baseBonus;
+    let numPlayers = econ.onlinePlayersCount;
+    if (playerCount !== null && Number(playerCount) > 0) {
+      numPlayers = Number(playerCount);
+      if (game.user.isGM) {
+        await game.settings.set(SYSTEM_ID, "fixedPlayerCount", numPlayers);
+      }
+    } else if (econ.configuredFixed > 0) {
+      numPlayers = econ.configuredFixed;
+    }
+
+    const freeWillLevel = 1 + econ.baseBonus;
+    const targetFreeWill = freeWillLevel + numPlayers;
     const totalPool = Math.max(targetFreeWill * 2, Number(game.settings.get(SYSTEM_ID, "totalBagPoolSize")) || 50);
     const half = Math.ceil(totalPool / 2);
 
@@ -154,7 +182,7 @@ export class FatumEngine {
             <strong>PREPARAÇÃO DO SACO ÀS CEGAS</strong>
           </div>
           <div class="fatum-chat-body">
-            <p>O Saco iniciou com <strong>${initialTotal} fichas</strong> (${half} Pretas e ${half} Vermelhas). O Arauto retirou <strong>${removedCount} fichas às cegas</strong> até restarem exatamente <strong>${fullBag.length} fichas ocultas</strong> (1 + ${numPlayers} jogadores${econ.baseBonus > 0 ? ` + ${econ.baseBonus} Estrela` : ""}).</p>
+            <p>O Saco iniciou com <strong>${initialTotal} fichas</strong> (${half} Pretas e ${half} Vermelhas) e foi esvaziado às cegas (${removedCount} retiradas) até restarem <strong>${fullBag.length} fichas ocultas</strong> (Livre-Arbítrio Nível ${freeWillLevel} + ${numPlayers} jogador(es) ativo(s)).</p>
           </div>
         </div>`
     });

@@ -32,6 +32,10 @@
       "Spiritual": "Espiritual"
     },
     "Settings": {
+      "FixedPlayerCount": {
+        "Name": "Quantidade Fixa de Jogadores na Mesa (0 = Automático por Jogadores Logados)",
+        "Hint": "Define uma quantidade fixa de jogadores antes de abrir a Mesa da Banca para o cálculo do Saco do Livre-Arbítrio (Nível de Livre-Arbítrio + Jogadores). Se for 0, conta apenas os jogadores ativos (logados) no momento."
+      },
       "TotalBagPoolSize": {
         "Name": "Tamanho Total do Pool de Fichas (Ordem + Entropia)",
         "Hint": "Quantidade total de fichas Pretas e Vermelhas embaralhadas antes do Arauto sortear às cegas o Saco do Livre-Arbítrio."

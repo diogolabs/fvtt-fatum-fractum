@@ -25,8 +25,8 @@ export function registerSystemSettings(onUpdateCallback = null) {
       initialized: false,
       baseBonus: 0, // Evolução permanente pela Estrela de Sete Pontas (+1 por ciclo completo)
       playerCountOverride: null,
-      // Fichas atualmente dentro do Saco do Livre-Arbítrio (ex: ["black", "red", "black", "red"])
-      freeWillBag: ["black", "red", "black", "red"],
+      // Fichas atualmente dentro do Saco do Livre-Arbítrio (ex: ["black", "red"])
+      freeWillBag: ["black", "red"],
       // Fichas visíveis na reserva da Banca (Arauto)
       bancaReserve: {
         black: 0,
@@ -67,6 +67,16 @@ export function registerSystemSettings(onUpdateCallback = null) {
         resultSummary: ""
       }
     },
+    onChange: triggerRefresh
+  });
+
+  game.settings.register(SYSTEM_ID, "fixedPlayerCount", {
+    name: "FATUM.Settings.FixedPlayerCount.Name",
+    hint: "FATUM.Settings.FixedPlayerCount.Hint",
+    scope: "world",
+    config: true,
+    type: Number,
+    default: 0,
     onChange: triggerRefresh
   });
 

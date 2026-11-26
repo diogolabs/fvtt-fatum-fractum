@@ -32,6 +32,10 @@
       "Spiritual": "Spiritual"
     },
     "Settings": {
+      "FixedPlayerCount": {
+        "Name": "Fixed Player Count at Table (0 = Automatic by Logged-in Players)",
+        "Hint": "Sets a fixed player count before opening The House Table for the Free Will Bag calculation (Free Will Level + Players). If set to 0, counts only currently logged-in active players."
+      },
       "TotalBagPoolSize": {
         "Name": "Total Chip Pool Size (Order + Entropy)",
         "Hint": "Total number of Black and Red chips shuffled before the Herald blindly draws the Free Will Bag."
